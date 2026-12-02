@@ -4,6 +4,7 @@ import CompetitionList from "@/components/CompetitionList";
 import NewsCard from "@/components/NewsCard";
 import { upcomingCompetitions } from "@/content/competitions";
 import { sortedNews } from "@/content/news";
+import { currentSeminar } from "@/content/seminars";
 import { site } from "@/content/site";
 import { day, formatDate } from "@/lib/date";
 
@@ -29,7 +30,7 @@ export default function Home() {
               შეჯიბრებების კალენდარს, რეგისტრაციას და ფედერაციის სიახლეებს.
             </p>
             <div className="cta">
-              <Link href="/competitions" className="btn">შეჯიბრებები</Link>
+              <Link href="/seminars#register" className="btn">სემინარზე რეგისტრაცია</Link>
               <Link href="/federation" className="link">ფედერაციის შესახებ</Link>
             </div>
           </div>
@@ -39,7 +40,26 @@ export default function Home() {
         </div>
       </section>
 
-      {next && (
+      {currentSeminar.registrationOpen && (
+        <div className="next">
+          <div className="wrap">
+            <div className="date">
+              4–6
+              <small>დეკემბერი</small>
+            </div>
+            <div>
+              <div className="label">რეგისტრაცია ღიაა</div>
+              <h3>{currentSeminar.title}</h3>
+              <p>
+                {currentSeminar.groups.length} ჯგუფი · საფასური {currentSeminar.feePerPerson} ₾
+              </p>
+            </div>
+            <Link href="/seminars#register" className="btn btn-red">რეგისტრაცია</Link>
+          </div>
+        </div>
+      )}
+
+      {!currentSeminar.registrationOpen && next && (
         <div className="next">
           <div className="wrap">
             <div className="date">

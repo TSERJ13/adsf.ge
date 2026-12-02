@@ -1,23 +1,7 @@
-import { getCompetition } from "@/content/competitions";
-import { statusLabels } from "@/content/registration";
+import { currentSeminar, groupLabel, kindLabels, participants } from "@/content/seminars";
 import { getAdmin } from "@/lib/supabase/server";
 
-const cols = [
-  ["created_at", "თარიღი"],
-  ["competition_slug", "შეჯიბრება"],
-  ["partner1_name", "სპორტსმენი"],
-  ["partner1_birth", "დაბ. თარიღი"],
-  ["partner2_name", "პარტნიორი"],
-  ["partner2_birth", "პარტნიორის დაბ. თარიღი"],
-  ["club", "კლუბი"],
-  ["coach", "მწვრთნელი"],
-  ["age_category", "კატეგორია"],
-  ["discipline", "დისციპლინა"],
-  ["phone", "ტელეფონი"],
-  ["email", "ელ-ფოსტა"],
-  ["note", "შენიშვნა"],
-  ["status", "სტატუსი"],
-] as const;
+const statusLabels: Record<string, string> = { new: "გადასახდელი", paid: "გადახდილი", cancelled: "გაუქმებული" };
 
 const cell = (v: unknown) => {
   let s = v == null ? "" : String(v);
@@ -29,34 +13,39 @@ export async function GET(request: Request) {
   const { supabase, isAdmin } = await getAdmin();
   if (!isAdmin) return new Response("Forbidden", { status: 403 });
 
+  const sem = currentSeminar;
   const url = new URL(request.url);
-  const c = url.searchParams.get("c");
+  let query = supabase.from("adsf_seminar_registrations").select("*").eq("seminar", sem.slug).order("studio").order("group_id").order("created_at");
+  const studio = url.searchParams.get("studio");
+  const group = url.searchParams.get("group");
   const s = url.searchParams.get("s");
-  let query = supabase.from("adsf_registrations").select("*").order("created_at");
-  if (c) query = query.eq("competition_slug", c);
+  if (studio) query = query.eq("studio", studio);
+  if (group) query = query.eq("group_id", group);
   if (s) query = query.eq("status", s);
   const { data, error } = await query;
   if (error) return new Response(error.message, { status: 500 });
 
-  const lines = [cols.map(([, h]) => cell(h)).join(",")];
+  const head = ["თარიღი", "სტუდია", "ჯგუფი", "ფორმატი", "სახელი", "გვარი", "დაბ. წელი", "პარტნიორის სახელი", "პარტნიორის გვარი", "პარტნიორის დაბ. წელი", "ელ-ფოსტა", "ტელეფონი", "თანხა", "სტატუსი"];
+  const lines = [head.map(cell).join(",")];
   for (const r of data ?? []) {
     lines.push(
-      cols
-        .map(([k]) => {
-          const v = (r as Record<string, unknown>)[k];
-          if (k === "competition_slug") return cell(getCompetition(String(v))?.title ?? v);
-          if (k === "status") return cell(statusLabels[String(v)] ?? v);
-          if (k === "created_at") return cell(String(v).slice(0, 16).replace("T", " "));
-          return cell(v);
-        })
-        .join(","),
+      [
+        String(r.created_at).slice(0, 16).replace("T", " "),
+        r.studio,
+        groupLabel(sem, r.group_id),
+        kindLabels[r.kind] ?? r.kind,
+        r.p1_first, r.p1_last, r.p1_birth_year,
+        r.p2_first, r.p2_last, r.p2_birth_year,
+        r.email, r.phone,
+        participants(r.kind) * sem.feePerPerson,
+        statusLabels[r.status] ?? r.status,
+      ].map(cell).join(","),
     );
   }
-  const name = `registrations${c ? "-" + c : ""}.csv`;
   return new Response("﻿" + lines.join("\r\n"), {
     headers: {
       "Content-Type": "text/csv; charset=utf-8",
-      "Content-Disposition": `attachment; filename="${name}"`,
+      "Content-Disposition": `attachment; filename="seminar-${sem.slug}${studio ? "-" + studio.replace(/[^\w-]/g, "_") : ""}.csv"`,
     },
   });
 }

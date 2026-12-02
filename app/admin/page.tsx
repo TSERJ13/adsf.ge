@@ -1,38 +1,36 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { getCompetition, sortedCompetitions } from "@/content/competitions";
-import { statusLabels } from "@/content/registration";
-import { formatDate } from "@/lib/date";
+import { currentSeminar, groupLabel, kindLabels, participants } from "@/content/seminars";
 import { getAdmin } from "@/lib/supabase/server";
 import { deleteRegistration, setStatus, signOut } from "./actions";
 
 export const metadata: Metadata = { title: "ადმინი", robots: { index: false } };
 
-type Props = { searchParams: Promise<{ c?: string; s?: string }> };
+type Props = { searchParams: Promise<{ studio?: string; group?: string; s?: string }> };
 
-type Registration = {
+type Row = {
   id: string;
   created_at: string;
-  competition_slug: string;
-  partner1_name: string;
-  partner1_birth: string;
-  partner2_name: string | null;
-  partner2_birth: string | null;
-  club: string;
-  coach: string;
-  age_category: string;
-  discipline: string;
-  phone: string;
+  studio: string;
+  group_id: string;
+  kind: string;
+  p1_first: string;
+  p1_last: string;
+  p1_birth_year: number | null;
+  p2_first: string | null;
+  p2_last: string | null;
+  p2_birth_year: number | null;
   email: string;
-  note: string | null;
+  phone: string | null;
   status: string;
 };
+
+const statusLabels: Record<string, string> = { new: "გადასახდელი", paid: "გადახდილი", cancelled: "გაუქმებული" };
 
 export default async function AdminPage({ searchParams }: Props) {
   const { supabase, user, isAdmin } = await getAdmin();
   if (!user) redirect("/admin/login");
-
   if (!isAdmin) {
     return (
       <section className="section">
@@ -44,19 +42,42 @@ export default async function AdminPage({ searchParams }: Props) {
     );
   }
 
-  const { c, s } = await searchParams;
-  let query = supabase.from("adsf_registrations").select("*").order("created_at", { ascending: false });
-  if (c) query = query.eq("competition_slug", c);
-  if (s) query = query.eq("status", s);
-  const { data, error } = await query;
-  const rows = (data ?? []) as Registration[];
+  const sem = currentSeminar;
+  const price = sem.feePerPerson;
+  const { studio, group, s } = await searchParams;
 
-  const qs = (next: { c?: string; s?: string }) => {
+  const { data, error } = await supabase
+    .from("adsf_seminar_registrations")
+    .select("*")
+    .eq("seminar", sem.slug)
+    .order("created_at", { ascending: false });
+  const all = (data ?? []) as Row[];
+  const active = all.filter((r) => r.status !== "cancelled");
+
+  // Summary per studio
+  const byStudio = sem.studios.map((name) => {
+    const rows = active.filter((r) => r.studio === name);
+    const people = rows.reduce((n, r) => n + participants(r.kind), 0);
+    const paidPeople = rows.filter((r) => r.status === "paid").reduce((n, r) => n + participants(r.kind), 0);
+    return { name, regs: rows.length, people, due: people * price, paid: paidPeople * price };
+  });
+  const tot = byStudio.reduce(
+    (a, b) => ({ regs: a.regs + b.regs, people: a.people + b.people, due: a.due + b.due, paid: a.paid + b.paid }),
+    { regs: 0, people: 0, due: 0, paid: 0 },
+  );
+
+  // Participants per group × studio
+  const cell = (g: string, st: string) =>
+    active.filter((r) => r.group_id === g && r.studio === st).reduce((n, r) => n + participants(r.kind), 0);
+
+  const rows = all.filter(
+    (r) => (!studio || r.studio === studio) && (!group || r.group_id === group) && (!s || r.status === s),
+  );
+
+  const qs = (next: { studio?: string; group?: string; s?: string }) => {
     const p = new URLSearchParams();
-    const cc = "c" in next ? next.c : c;
-    const ss = "s" in next ? next.s : s;
-    if (cc) p.set("c", cc);
-    if (ss) p.set("s", ss);
+    const v = { studio, group, s, ...next };
+    for (const [k, val] of Object.entries(v)) if (val) p.set(k, val);
     const str = p.toString();
     return str ? `?${str}` : "";
   };
@@ -67,7 +88,7 @@ export default async function AdminPage({ searchParams }: Props) {
         <div className="head">
           <div>
             <div className="label">ადმინისტრირება</div>
-            <h2>რეგისტრაციები</h2>
+            <h2>{sem.title}</h2>
           </div>
           <div className="cta" style={{ marginTop: 0 }}>
             <a className="link" href={`/admin/export${qs({})}`}>CSV ჩამოტვირთვა</a>
@@ -75,12 +96,72 @@ export default async function AdminPage({ searchParams }: Props) {
           </div>
         </div>
 
+        {error && <div className="notice err">მონაცემები ვერ ჩაიტვირთა: {error.message}</div>}
+
+        <div className="summary">
+          <div className="cards">
+            <div><small>რეგისტრაციები</small><b>{tot.regs}</b></div>
+            <div><small>მონაწილეები</small><b>{tot.people}</b></div>
+            <div><small>მოსატანი სულ</small><b>{tot.due} ₾</b></div>
+            <div><small>გადახდილი</small><b>{tot.paid} ₾</b></div>
+          </div>
+
+          <div className="table-wrap">
+            <table className="table">
+              <thead>
+                <tr><th>სტუდია</th><th className="num">რეგისტრაცია</th><th className="num">მონაწილე</th><th className="num">მოსატანი</th><th className="num">გადახდილი</th><th className="num">დარჩენილი</th></tr>
+              </thead>
+              <tbody>
+                {byStudio.map((b) => (
+                  <tr key={b.name}>
+                    <td><Link href={`/admin${qs({ studio: b.name })}`}>{b.name}</Link></td>
+                    <td className="num">{b.regs}</td><td className="num">{b.people}</td>
+                    <td className="num">{b.due} ₾</td><td className="num">{b.paid} ₾</td><td className="num">{b.due - b.paid} ₾</td>
+                  </tr>
+                ))}
+              </tbody>
+              <tfoot>
+                <tr><td>სულ</td><td className="num">{tot.regs}</td><td className="num">{tot.people}</td><td className="num">{tot.due} ₾</td><td className="num">{tot.paid} ₾</td><td className="num">{tot.due - tot.paid} ₾</td></tr>
+              </tfoot>
+            </table>
+          </div>
+
+          <div className="table-wrap">
+            <table className="table">
+              <thead>
+                <tr>
+                  <th>ჯგუფი (მონაწილეები)</th>
+                  {sem.studios.map((st) => <th key={st} className="num">{st}</th>)}
+                  <th className="num">სულ</th>
+                </tr>
+              </thead>
+              <tbody>
+                {sem.groups.map((g) => {
+                  const counts = sem.studios.map((st) => cell(g.id, st));
+                  return (
+                    <tr key={g.id}>
+                      <td><Link href={`/admin${qs({ group: g.id })}`}>{g.time} · {g.label}</Link><br /><small>{g.coach}</small></td>
+                      {counts.map((c, i) => <td key={i} className="num">{c || ""}</td>)}
+                      <td className="num"><b>{counts.reduce((a, b) => a + b, 0)}</b></td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <h3 style={{ fontSize: 22, marginBottom: 18 }}>რეგისტრაციები</h3>
         <div className="filters">
-          <Link href={`/admin${qs({ c: undefined })}`} className={!c ? "on" : ""}>ყველა შეჯიბრება</Link>
-          {sortedCompetitions().map((comp) => (
-            <Link key={comp.slug} href={`/admin${qs({ c: comp.slug })}`} className={c === comp.slug ? "on" : ""}>
-              {comp.title}
-            </Link>
+          <Link href={`/admin${qs({ studio: undefined })}`} className={!studio ? "on" : ""}>ყველა სტუდია</Link>
+          {sem.studios.map((st) => (
+            <Link key={st} href={`/admin${qs({ studio: st })}`} className={studio === st ? "on" : ""}>{st}</Link>
+          ))}
+        </div>
+        <div className="filters">
+          <Link href={`/admin${qs({ group: undefined })}`} className={!group ? "on" : ""}>ყველა ჯგუფი</Link>
+          {sem.groups.map((g) => (
+            <Link key={g.id} href={`/admin${qs({ group: g.id })}`} className={group === g.id ? "on" : ""}>{g.time} {g.coach}</Link>
           ))}
         </div>
         <div className="filters">
@@ -89,9 +170,7 @@ export default async function AdminPage({ searchParams }: Props) {
             <Link key={k} href={`/admin${qs({ s: k })}`} className={s === k ? "on" : ""}>{v}</Link>
           ))}
         </div>
-
-        {error && <div className="notice err">მონაცემები ვერ ჩაიტვირთა: {error.message}</div>}
-        <p className="count">სულ: {rows.length}</p>
+        <p className="count">ნაჩვენებია: {rows.length}</p>
 
         {rows.length === 0 ? (
           <p className="empty">რეგისტრაციები არ არის.</p>
@@ -99,24 +178,20 @@ export default async function AdminPage({ searchParams }: Props) {
           <div className="table-wrap">
             <table className="table">
               <thead>
-                <tr>
-                  <th>თარიღი</th><th>შეჯიბრება</th><th>სპორტსმენები</th><th>კლუბი / მწვრთნელი</th>
-                  <th>კატეგორია</th><th>კონტაქტი</th><th>სტატუსი</th><th></th>
-                </tr>
+                <tr><th>თარიღი</th><th>სტუდია</th><th>ჯგუფი</th><th>მონაწილე(ები)</th><th>კონტაქტი</th><th className="num">თანხა</th><th>სტატუსი</th><th></th></tr>
               </thead>
               <tbody>
                 {rows.map((r) => (
                   <tr key={r.id} className={`st-${r.status}`}>
-                    <td>{formatDate(r.created_at.slice(0, 10))}</td>
-                    <td>{getCompetition(r.competition_slug)?.title ?? r.competition_slug}</td>
+                    <td>{r.created_at.slice(0, 16).replace("T", " ")}</td>
+                    <td>{r.studio}</td>
+                    <td>{groupLabel(sem, r.group_id)}<br /><small>{kindLabels[r.kind]}</small></td>
                     <td>
-                      {r.partner1_name} <small>({r.partner1_birth})</small>
-                      {r.partner2_name && (<><br />{r.partner2_name} <small>({r.partner2_birth})</small></>)}
-                      {r.note && <div className="note">{r.note}</div>}
+                      {r.p1_first} {r.p1_last} {r.p1_birth_year && <small>({r.p1_birth_year})</small>}
+                      {r.p2_first && (<><br />{r.p2_first} {r.p2_last} <small>({r.p2_birth_year})</small></>)}
                     </td>
-                    <td>{r.club}<br /><small>{r.coach}</small></td>
-                    <td>{r.age_category}<br /><small>{r.discipline}</small></td>
-                    <td><a href={`tel:${r.phone}`}>{r.phone}</a><br /><a href={`mailto:${r.email}`}><small>{r.email}</small></a></td>
+                    <td><a href={`mailto:${r.email}`}><small>{r.email}</small></a>{r.phone && (<><br /><a href={`tel:${r.phone}`}><small>{r.phone}</small></a></>)}</td>
+                    <td className="num">{participants(r.kind) * price} ₾</td>
                     <td>
                       <form action={setStatus} className="status">
                         <input type="hidden" name="id" value={r.id} />

@@ -161,11 +161,8 @@ h2 { font-size: 36px; margin-top: 14px; }
 .empty { color: var(--muted); padding: 40px 0; }
 
 /* responsive */
-@media (max-width: 960px) {
-  .wrap { padding: 0 24px; }
+@media (max-width: 1180px) {
   .header .wrap { height: 76px; }
-  .brand img { height: 38px; }
-  .brand-name { font-size: 13.5px; }
   .burger { display: block; }
   .nav {
     display: none; position: absolute; top: 76px; left: 0; right: 0; z-index: 50;
@@ -176,6 +173,14 @@ h2 { font-size: 36px; margin-top: 14px; }
   .nav a { padding: 14px 0; width: 100%; font-size: 17px; border-bottom: 1px solid var(--line); }
   .nav a:last-child { border-bottom: 0; }
   .header { position: relative; }
+}
+
+@media (max-width: 960px) {
+  .wrap { padding: 0 24px; }
+  .header .wrap { height: 76px; }
+  .brand img { height: 38px; }
+  .brand-name { font-size: 13.5px; }
+
 
   .hero { padding: 20px 0 70px; }
   .hero .wrap { grid-template-columns: 1fr; }
@@ -253,4 +258,26 @@ h2 { font-size: 36px; margin-top: 14px; }
 
 @media (max-width: 960px) {
   .form fieldset { grid-template-columns: 1fr; }
+}
+
+/* seminar */
+.form fieldset.three { grid-template-columns: 1fr 1fr 1fr; }
+.choice { display: flex; gap: 24px; align-items: center; font-size: 14px; color: #3a4254; }
+.form label.radio { flex-direction: row; align-items: center; gap: 8px; font-size: 16px; color: var(--ink); cursor: pointer; }
+.form label.radio input { width: auto; }
+.fee { font-size: 17px; }
+.fee span { color: var(--muted); font-size: 14px; }
+.schedule .row { cursor: default; }
+.schedule .row:hover h4 { color: inherit; }
+.small-note { color: var(--muted); font-size: 14.5px; margin-top: 14px; }
+.summary { display: grid; grid-template-columns: 1fr; gap: 28px; margin: 10px 0 50px; }
+.cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+.cards div { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 18px 20px; }
+.cards small { display: block; color: var(--muted); font-size: 12.5px; margin-bottom: 6px; }
+.cards b { font-family: var(--font-display); font-size: 30px; }
+.table td.num, .table th.num { text-align: right; white-space: nowrap; }
+.table tfoot td { font-weight: 700; border-top: 1px solid var(--line); }
+@media (max-width: 960px) {
+  .form fieldset.three { grid-template-columns: 1fr; }
+  .cards { grid-template-columns: 1fr 1fr; }
 }

@@ -25,14 +25,14 @@ export async function setStatus(form: FormData) {
   if (!isAdmin) return;
   const id = String(form.get("id") ?? "");
   const status = String(form.get("status") ?? "");
-  if (!["new", "confirmed", "rejected"].includes(status)) return;
-  await supabase.from("adsf_registrations").update({ status }).eq("id", id);
+  if (!["new", "paid", "cancelled"].includes(status)) return;
+  await supabase.from("adsf_seminar_registrations").update({ status }).eq("id", id);
   revalidatePath("/admin");
 }
 
 export async function deleteRegistration(form: FormData) {
   const { supabase, isAdmin } = await getAdmin();
   if (!isAdmin) return;
-  await supabase.from("adsf_registrations").delete().eq("id", String(form.get("id") ?? ""));
+  await supabase.from("adsf_seminar_registrations").delete().eq("id", String(form.get("id") ?? ""));
   revalidatePath("/admin");
 }

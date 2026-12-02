@@ -21,7 +21,7 @@ export const competitions: Competition[] = [
     disciplines: "სტანდარტი და ლათინური",
     description:
       "ყოველწლიური ღია ჩემპიონატი ყველა ასაკობრივ კატეგორიაში. მონაწილეობა შეუძლიათ საქართველოს და უცხოეთის კლუბების წყვილებს.",
-    registrationOpen: true,
+    registrationOpen: false,
   },
   {
     slug: "black-sea-cup-2027",

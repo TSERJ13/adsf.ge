@@ -20,6 +20,7 @@ export const site = {
 export const nav = [
   { href: "/", label: "მთავარი" },
   { href: "/federation", label: "ფედერაცია" },
+  { href: "/seminars", label: "სემინარი" },
   { href: "/competitions", label: "შეჯიბრებები" },
   { href: "/news", label: "სიახლეები" },
   { href: "/clubs", label: "კლუბები" },
