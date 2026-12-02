@@ -6,7 +6,7 @@ export const site = {
   nameShort: "აჭარის ა.რ სპორტცეკვების ფედერაცია",
   // ლოგოს გვერდით, ორ ხაზად
   headerLines: ["აჭარის ა.რ", "სპორტცეკვების ფედერაცია"],
-  url: "https://adsf.ge",
+  url: "https://www.adsf.ge",
   email: "info@adsf.ge",
   phone: "+995 5XX XX XX XX",
   address: "ბათუმი, აჭარა",

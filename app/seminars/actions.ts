@@ -1,7 +1,9 @@
 "use server";
 
 import { getSeminar, groupLabel, kindLabels, participants } from "@/content/seminars";
-import { esc, sendEmail } from "@/lib/email";
+import { sendEmail } from "@/lib/email";
+import { seminarConfirmationEmail } from "@/lib/emails/seminarConfirmation";
+import { site } from "@/content/site";
 import { createClient } from "@/lib/supabase/server";
 
 export type SeminarFormState = { ok: boolean; error?: string; summary?: string } | null;
@@ -82,20 +84,19 @@ export async function submitSeminar(_prev: SeminarFormState, form: FormData): Pr
   await sendEmail(
     email,
     `რეგისტრაციის დადასტურება — ${seminar.title}`,
-    `<div style="font-family:Arial,sans-serif;font-size:15px;line-height:1.6;color:#111a2b">
-      <p>გამარჯობა!</p>
-      <p>თქვენი რეგისტრაცია მიღებულია: <b>${esc(seminar.title)}</b> (${esc(seminar.dates)}).</p>
-      <table style="border-collapse:collapse">
-        <tr><td style="padding:4px 12px 4px 0;color:#7a8193">მონაწილე</td><td><b>${esc(names)}</b></td></tr>
-        <tr><td style="padding:4px 12px 4px 0;color:#7a8193">ჯგუფი</td><td>${esc(groupLabel(seminar, group.id))}</td></tr>
-        <tr><td style="padding:4px 12px 4px 0;color:#7a8193">ფორმატი</td><td>${kindLabels[kind]}</td></tr>
-        <tr><td style="padding:4px 12px 4px 0;color:#7a8193">სტუდია</td><td>${esc(studio)}</td></tr>
-        <tr><td style="padding:4px 12px 4px 0;color:#7a8193">საფასური</td><td><b>${fee} ლარი</b></td></tr>
-      </table>
-      <p>${esc(seminar.feeNote)}</p>
-      <p>პატივისცემით,<br>აჭარის ა.რ სპორტცეკვების ფედერაცია</p>
-      <p style="color:#7a8193;font-size:12px">ეს წერილი ავტომატურად გაიგზავნა, გთხოვთ, ნუ უპასუხებთ.</p>
-    </div>`,
+    seminarConfirmationEmail({
+      seminarTitle: seminar.title,
+      dates: seminar.dates,
+      names,
+      groupTime: group.time,
+      groupLabel: group.label,
+      coach: group.coach,
+      kind: kindLabels[kind],
+      studio,
+      fee,
+      feeNote: seminar.feeNote,
+      siteUrl: site.url,
+    }),
   );
 
   return { ok: true, summary };
