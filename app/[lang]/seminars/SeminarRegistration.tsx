@@ -52,10 +52,22 @@ export default function SeminarRegistration({ seminar, lang }: { seminar: Semina
       <input type="text" name="website" tabIndex={-1} autoComplete="off" className="hp" aria-hidden />
 
       <div className="reg-main">
-        {/* 1. Group = the timetable */}
+        {/* 1. Studio */}
         <section className="step">
-          <h3 className="step-title"><span>1</span>{t.stepGroup}</h3>
-          <div className="gcards" role="radiogroup" aria-label={t.stepGroup}>
+          <h3 className="step-title"><span>1</span>{t.stepStudio}</h3>
+          <div className="studios" role="radiogroup" aria-label={t.stepStudio}>
+            {seminar.studios.map((s) => (
+              <button key={s} type="button" role="radio" aria-checked={studio === s} className={studio === s ? "on" : undefined} onClick={() => setStudio(s)}>
+                {s}
+              </button>
+            ))}
+          </div>
+        </section>
+
+        {/* 2. Group = the timetable */}
+        <section className="step">
+          <h3 className="step-title"><span>2</span>{t.stepGroup}</h3>
+          <div className="glist" role="radiogroup" aria-label={t.stepGroup}>
             {items.map((it) =>
               it.type === "break" ? (
                 <div key={"b" + it.time} className="gbreak">
@@ -68,10 +80,10 @@ export default function SeminarRegistration({ seminar, lang }: { seminar: Semina
                   type="button"
                   role="radio"
                   aria-checked={groupId === it.g.id}
-                  className={`gcard${groupId === it.g.id ? " on" : ""}`}
+                  className={`grow${groupId === it.g.id ? " on" : ""}`}
                   onClick={() => setGroupId(it.g.id)}
                 >
-                  <span className="gcard-times">
+                  <span className="grow-times">
                     {it.g.sessions.map((s) => (
                       <span key={s.time} className={coachClass(s.coach)}>
                         <b>{s.time}</b>
@@ -79,12 +91,14 @@ export default function SeminarRegistration({ seminar, lang }: { seminar: Semina
                       </span>
                     ))}
                   </span>
-                  <span className="gcard-label">{tr(it.g.label, lang)}</span>
-                  <span className="gcard-meta">
-                    <em>{kindLabels[lang][it.g.kind]}</em>
-                    {it.g.sessions.length > 1 && <em>{t.lessonsNote}</em>}
+                  <span className="grow-main">
+                    <span className="grow-label">{tr(it.g.label, lang)}</span>
+                    <span className="grow-meta">
+                      {kindLabels[lang][it.g.kind]}
+                      {it.g.sessions.length > 1 && <> · {t.lessonsNote}</>}
+                    </span>
                   </span>
-                  <span className="gcard-check" aria-hidden>✓</span>
+                  <span className="grow-check" aria-hidden>✓</span>
                 </button>
               ),
             )}
@@ -101,18 +115,6 @@ export default function SeminarRegistration({ seminar, lang }: { seminar: Semina
               ))}
             </div>
           )}
-        </section>
-
-        {/* 2. Studio */}
-        <section className="step">
-          <h3 className="step-title"><span>2</span>{t.stepStudio}</h3>
-          <div className="studios" role="radiogroup" aria-label={t.stepStudio}>
-            {seminar.studios.map((s) => (
-              <button key={s} type="button" role="radio" aria-checked={studio === s} className={studio === s ? "on" : undefined} onClick={() => setStudio(s)}>
-                {s}
-              </button>
-            ))}
-          </div>
         </section>
 
         {/* 3. Participant(s) */}

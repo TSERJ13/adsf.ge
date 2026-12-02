@@ -598,3 +598,35 @@ h2 { font-size: 36px; margin-top: 14px; }
 .warn { color: var(--red) !important; }
 @media (max-width: 960px) { .links-panel { grid-template-columns: 1fr; } }
 .admin-form .full { grid-column: 1 / -1; }
+
+/* compact group list + smaller studio pills */
+.glist { background: #fff; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+.grow {
+  all: unset; box-sizing: border-box; cursor: pointer; width: 100%; display: grid; grid-template-columns: 132px 1fr 26px;
+  align-items: center; gap: 14px; padding: 12px 16px; border-bottom: 1px solid #f2ece1; position: relative; transition: background .12s;
+}
+.glist > :last-child { border-bottom: 0; }
+.grow:hover { background: #fdfaf4; }
+.grow:focus-visible { outline: 2px solid var(--gold); outline-offset: -2px; }
+.grow.on { background: #fff8ea; }
+.grow.on::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: var(--gold); }
+.grow-times { display: flex; flex-direction: column; gap: 2px; }
+.grow-times > span { display: inline-flex; align-items: baseline; gap: 6px; }
+.grow-times b { font-family: var(--font-display); font-size: 17px; font-weight: 600; color: var(--ink); }
+.grow-times i { font-style: normal; font-size: 12px; font-weight: 600; color: var(--c); }
+.grow-main { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.grow-label { font-size: 15px; line-height: 1.35; color: var(--ink); }
+.grow-meta { font-size: 12px; color: var(--muted); }
+.grow-check { width: 22px; height: 22px; border-radius: 50%; border: 1.5px solid var(--line); display: inline-flex; align-items: center; justify-content: center; font-size: 12px; color: transparent; }
+.grow.on .grow-check { background: var(--gold); border-color: var(--gold); color: #fff; }
+.glist .c-0 { --c: #a8822f; } .glist .c-1 { --c: var(--blue); } .glist .c-2 { --c: #2f8f5b; } .glist .c-3 { --c: #9b4fb0; } .glist .c-both { --c: var(--red); }
+.glist .gbreak { padding: 6px 16px; background: var(--ivory); border-bottom: 1px solid #f2ece1; font-size: 12px; }
+.glist .gbreak::before, .glist .gbreak::after { border-top-color: #e2d8c5; }
+
+.studios { display: flex; flex-wrap: wrap; gap: 8px; }
+.studios button { padding: 9px 16px; border-radius: 999px; font-size: 14px; }
+@media (max-width: 700px) {
+  .grow { grid-template-columns: 96px 1fr 22px; gap: 10px; padding: 12px 12px; }
+  .grow-times b { font-size: 15px; }
+  .studios { display: flex; }
+}
