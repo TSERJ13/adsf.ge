@@ -560,3 +560,25 @@ h2 { font-size: 36px; margin-top: 14px; }
   .frow, .frow.two { grid-template-columns: 1fr; }
   .studios { grid-template-columns: 1fr 1fr; }
 }
+
+/* participants page */
+.hero-cta { margin-top: 28px; }
+.pfilters a span { font-size: 11.5px; color: var(--muted); margin-left: 4px; }
+.pfilters a.on span { color: #c9cfdc; }
+.plist { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 28px; align-items: start; }
+.pgroup { background: #fff; border: 1px solid var(--line); border-radius: 16px; overflow: hidden; }
+.pgroup-head { padding: 16px 20px 14px; border-bottom: 1px solid #f0e9dc; background: #fffdf8; }
+.pgroup-head .gcard-times b { font-family: var(--font-display); font-size: 20px; font-weight: 600; }
+.pgroup-head .gcard-times i { font-style: normal; font-size: 12.5px; font-weight: 600; color: var(--c); }
+.pgroup-head .c-0 { --c: #a8822f; } .pgroup-head .c-1 { --c: var(--blue); } .pgroup-head .c-2 { --c: #2f8f5b; } .pgroup-head .c-3 { --c: #9b4fb0; } .pgroup-head .c-both { --c: var(--red); }
+.pgroup-title { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-top: 6px; }
+.pgroup-title b { font-weight: 600; font-size: 15.5px; }
+.pgroup-title em { font-style: normal; font-size: 12.5px; color: var(--muted); white-space: nowrap; }
+.pgroup ol { list-style: none; counter-reset: p; }
+.pgroup li { counter-increment: p; display: grid; grid-template-columns: 28px 1fr auto; gap: 4px 10px; align-items: baseline; padding: 11px 20px; border-bottom: 1px solid #f5efe4; font-size: 14.5px; }
+.pgroup li:last-child { border-bottom: 0; }
+.pgroup li::before { content: counter(p); color: var(--muted); font-size: 12.5px; font-family: var(--font-display); }
+.pname i { font-style: normal; color: var(--gold); }
+.pstudio { font-size: 12px; font-weight: 600; color: var(--muted); background: var(--ivory); padding: 3px 9px; border-radius: 999px; white-space: nowrap; }
+.pkind { grid-column: 2; font-size: 11.5px; color: var(--muted); }
+@media (max-width: 960px) { .plist { grid-template-columns: 1fr; } }

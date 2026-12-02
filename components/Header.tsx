@@ -22,7 +22,7 @@ export default function Header({ lang }: { lang: Lang }) {
   return (
     <header className="header">
       <div className="wrap">
-        <Link href={href(lang, "/")} className="brand" aria-label={tr(site.name, lang)}>
+        <Link href={href(lang, "/seminars")} className="brand" aria-label={tr(site.name, lang)}>
           <Image src="/logo-sm.png" alt="" width={180} height={112} priority />
           <span className="brand-name">
             {l1}

@@ -57,3 +57,12 @@ export async function currentSeminar(): Promise<Seminar | null> {
   const open = all.filter((s) => s.registrationOpen).sort((a, b) => a.startDate.localeCompare(b.startDate));
   return open[0] ?? all[0] ?? null;
 }
+
+export type PublicParticipant = { group_id: string; kind: string; studio: string; p1: string; p2: string | null; created_at: string };
+
+/** Registered participants for the public list (names, studio, group only). */
+export async function getPublicParticipants(slug: string): Promise<PublicParticipant[]> {
+  const { data, error } = await publicDb().rpc("adsf_public_participants", { p_seminar: slug });
+  if (error) console.error("getPublicParticipants", error);
+  return (data ?? []) as PublicParticipant[];
+}

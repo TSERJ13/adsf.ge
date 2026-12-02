@@ -3,6 +3,8 @@ import { NextResponse, type NextRequest } from "next/server";
 import { SUPABASE_ANON_KEY, SUPABASE_URL } from "@/lib/supabase/env";
 
 const PREFIXED = /^\/(ka|ru|en)(\/|$)/;
+// Sections that are open to the public for now; everything else goes to the seminar page.
+const OPEN = ["/seminars", "/participants", "/admin"];
 
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
@@ -12,6 +14,16 @@ export async function proxy(request: NextRequest) {
     const url = request.nextUrl.clone();
     url.pathname = pathname.slice(3) || "/";
     return NextResponse.redirect(url, 308);
+  }
+
+  const m = pathname.match(PREFIXED);
+  const prefix = m ? `/${m[1]}` : "";
+  const rest = m ? pathname.slice(prefix.length) || "/" : pathname;
+  if (!OPEN.some((p) => rest === p || rest.startsWith(p + "/"))) {
+    const url = request.nextUrl.clone();
+    url.pathname = `${prefix}/seminars`;
+    url.search = "";
+    return NextResponse.redirect(url, 307);
   }
 
   // Georgian is served without a prefix: rewrite /seminars -> /ka/seminars internally.

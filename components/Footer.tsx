@@ -9,7 +9,7 @@ export default function Footer({ lang }: { lang: Lang }) {
       <div className="stripe" />
       <footer className="footer">
         <div className="wrap">
-          <Link href={href(lang, "/")} className="brand">
+          <Link href={href(lang, "/seminars")} className="brand">
             <Image src="/logo-sm.png" alt="" width={180} height={112} />
             <span>
               © {new Date().getFullYear()} {tr(site.nameShort, lang)}
