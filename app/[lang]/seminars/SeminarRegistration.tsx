@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState, useEffect, useRef, useState } from "react";
 import { groupSessions, type Seminar } from "@/content/seminars";
 import { getDict } from "@/lib/dict";
 import { tr, type Lang } from "@/lib/i18n";
@@ -17,6 +17,22 @@ export default function SeminarRegistration({ seminar, lang }: { seminar: Semina
   const [studio, setStudio] = useState("");
   const [choice, setChoice] = useState<"solo" | "couple">("solo");
   const [ttOpen, setTtOpen] = useState(false);
+  const ttRef = useRef<HTMLDivElement>(null);
+
+  // The timetable floats over the page; close it on outside click or Esc.
+  useEffect(() => {
+    if (!ttOpen) return;
+    const onClick = (e: MouseEvent) => {
+      if (!ttRef.current?.contains(e.target as Node)) setTtOpen(false);
+    };
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setTtOpen(false);
+    document.addEventListener("mousedown", onClick);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onClick);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [ttOpen]);
 
   const group = seminar.groups.find((g) => g.id === groupId);
   const kind = !group ? null : group.kind === "both" ? choice : group.kind;
@@ -31,19 +47,26 @@ export default function SeminarRegistration({ seminar, lang }: { seminar: Semina
 
   const pick = (id: string) => {
     setGroupId(id);
-    document.getElementById("reg-form")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    setTtOpen(false);
   };
 
   const timetable = (
-    <div className={`tt-box${ttOpen ? " open" : ""}`}>
+    <div ref={ttRef} className={`tt-box${ttOpen ? " open" : ""}`}>
       <button type="button" className="tt-toggle" onClick={() => setTtOpen((v) => !v)} aria-expanded={ttOpen}>
         <span>
           {t.timetable} <small>{tr(seminar.dates, lang)}</small>
         </span>
         <i aria-hidden>{ttOpen ? "–" : "+"}</i>
       </button>
+      {ttOpen && <div className="tt-backdrop" onClick={() => setTtOpen(false)} />}
       {ttOpen && (
-        <div className="tt">
+        <div className="tt" role="dialog" aria-label={t.timetable}>
+          <div className="tt-sheet-head">
+            <span>
+              {t.timetable} <small>{tr(seminar.dates, lang)}</small>
+            </span>
+            <button type="button" onClick={() => setTtOpen(false)} aria-label="✕">✕</button>
+          </div>
           <div className="tt-legend">
             {coaches.map((c) => (
               <span key={c} className={coachClass(c)}><b />{c}</span>
