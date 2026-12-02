@@ -20,7 +20,11 @@ export default function Header() {
       <div className="wrap">
         <Link href="/" className="brand" aria-label={site.name}>
           <Image src="/logo-sm.png" alt="" width={180} height={112} priority />
-          <b>{site.shortName}</b>
+          <span className="brand-name">
+            {site.headerLines[0]}
+            <br />
+            {site.headerLines[1]}
+          </span>
         </Link>
         <button
           className="burger"

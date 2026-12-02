@@ -55,7 +55,7 @@ h2 { font-size: 36px; margin-top: 14px; }
 .header .wrap { display: flex; align-items: center; justify-content: space-between; height: 96px; }
 .brand { display: flex; align-items: center; gap: 14px; }
 .brand img { height: 46px; width: auto; }
-.brand b { font-family: var(--font-display); font-size: 22px; letter-spacing: .14em; font-weight: 600; }
+.brand-name { font-family: var(--font-serif); font-size: 15px; line-height: 1.35; font-weight: 700; color: var(--ink); }
 .nav { display: flex; gap: 36px; font-size: 14.5px; color: #3a4254; align-items: center; }
 .nav a:hover { color: var(--red); }
 .nav a.active { color: var(--ink); font-weight: 600; }
@@ -165,6 +165,7 @@ h2 { font-size: 36px; margin-top: 14px; }
   .wrap { padding: 0 24px; }
   .header .wrap { height: 76px; }
   .brand img { height: 38px; }
+  .brand-name { font-size: 13.5px; }
   .burger { display: block; }
   .nav {
     display: none; position: absolute; top: 76px; left: 0; right: 0; z-index: 50;

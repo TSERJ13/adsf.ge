@@ -20,16 +20,13 @@ export default function Home() {
       <section className="hero">
         <div className="wrap">
           <div>
-            <div className="label">{site.nameShort}</div>
+            <div className="label">ოფიციალური საიტი</div>
             <h1>
-              ბათუმიდან —<br />
-              <span>მსოფლიო</span>
-              <br />
-              პარკეტამდე
+              სპორტული ცეკვა <span>აჭარაში</span>
             </h1>
             <p className="lead">
-              ვაწყობთ შეჯიბრებებს, ვზრდით ახალ თაობას და ვამზადებთ სპორტსმენებს საერთაშორისო
-              ასპარეზისთვის.
+              {site.name} აერთიანებს რეგიონის კლუბებს, მწვრთნელებს და სპორტსმენებს. აქ ნახავთ
+              შეჯიბრებების კალენდარს, რეგისტრაციას და ფედერაციის სიახლეებს.
             </p>
             <div className="cta">
               <Link href="/competitions" className="btn">შეჯიბრებები</Link>
