@@ -173,12 +173,3 @@ export async function deleteSeminar(form: FormData) {
   refreshPublic();
   redirect("/admin");
 }
-
-/** New secret for the private participants link (the old link stops working). */
-export async function regenerateParticipantsKey(form: FormData) {
-  const { supabase, isAdmin } = await getAdmin();
-  if (!isAdmin) return;
-  const key = crypto.randomUUID().replace(/-/g, "").slice(0, 10);
-  await supabase.from("adsf_seminars").update({ participants_key: key }).eq("id", String(form.get("id") ?? ""));
-  revalidatePath("/admin", "layout");
-}

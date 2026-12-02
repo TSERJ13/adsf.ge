@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { groupLabel, groupSessions, kindLabels, participants, seminarDates } from "@/content/seminars";
 import { tr } from "@/lib/i18n";
 import { toSeminar } from "@/lib/seminars";
-import { deleteRegistration, regenerateParticipantsKey, setStatus, toggleRegistration } from "../../actions";
+import { deleteRegistration, setStatus, toggleRegistration } from "../../actions";
 import CopyLink from "../CopyLink";
 import { AdminBar, NoAccess, requireAdmin } from "../../AdminShell";
 
@@ -114,12 +114,8 @@ export default async function SeminarDashboard({ params, searchParams }: Props) 
             <CopyLink url={`https://www.adsf.ge/seminars/${sem.slug}`} />
           </div>
           <div>
-            <small>მონაწილეების სია — მხოლოდ თქვენთვის (ვისაც გაუგზავნით)</small>
-            <CopyLink url={`https://www.adsf.ge/seminars/${sem.slug}/participants/${sem.participantsKey ?? ""}`} />
-            <form action={regenerateParticipantsKey} className="regen">
-              <input type="hidden" name="id" value={sem.id} />
-              <button className="link as-button" title="ძველი ბმული აღარ იმუშავებს">ახალი ბმულის გენერაცია</button>
-            </form>
+            <small>მონაწილეების სია</small>
+            <CopyLink url={`https://www.adsf.ge/seminars/${sem.slug}/participants`} />
           </div>
         </div>
 

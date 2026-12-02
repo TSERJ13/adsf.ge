@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
-import { asLang, tr } from "@/lib/i18n";
+import { redirect } from "next/navigation";
+import { asLang, href, tr } from "@/lib/i18n";
 import { getSeminarBySlug, listSeminars } from "@/lib/seminars";
 import SeminarView from "../SeminarView";
 
@@ -20,6 +20,6 @@ export default async function SeminarPage({ params }: Props) {
   const { lang: l, slug } = await params;
   const lang = asLang(l);
   const [s, all] = await Promise.all([getSeminarBySlug(slug), listSeminars()]);
-  if (!s) notFound();
+  if (!s) redirect(href(lang, "/seminars"));
   return <SeminarView seminar={s} others={all.filter((x) => x.id !== s.id)} lang={lang} />;
 }

@@ -66,11 +66,8 @@ export async function currentSeminar(): Promise<Seminar | null> {
 export type PublicParticipant = { group_id: string; kind: string; studio: string; p1: string; p2: string | null; created_at: string };
 
 /** Registered participants for the public list (names, studio, group only). */
-export async function getPublicParticipants(slug: string, key: string): Promise<PublicParticipant[] | null> {
-  const db = publicDb();
-  const { data: ok } = await db.rpc("adsf_participants_key_ok", { p_seminar: slug, p_key: key });
-  if (ok !== true) return null; // wrong link
-  const { data, error } = await db.rpc("adsf_public_participants", { p_seminar: slug, p_key: key });
+export async function getPublicParticipants(slug: string): Promise<PublicParticipant[]> {
+  const { data, error } = await publicDb().rpc("adsf_seminar_participants", { p_seminar: slug });
   if (error) console.error("getPublicParticipants", error);
   return (data ?? []) as PublicParticipant[];
 }
