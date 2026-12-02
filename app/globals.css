@@ -628,5 +628,7 @@ h2 { font-size: 36px; margin-top: 14px; }
 @media (max-width: 700px) {
   .grow { grid-template-columns: 96px 1fr 22px; gap: 10px; padding: 12px 12px; }
   .grow-times b { font-size: 15px; }
-  .studios { display: flex; }
+  .studios { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .studios button { width: 100%; padding: 12px 10px; border-radius: 12px; }
+  .studios button:last-child:nth-child(odd) { grid-column: 1 / -1; }
 }
