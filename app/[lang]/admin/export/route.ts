@@ -1,8 +1,8 @@
 import { groupLabel, kindLabels, participants } from "@/content/seminars";
+import { statusLabels, studioReport, type RegRow } from "@/lib/admin/studioReport";
 import { toSeminar } from "@/lib/seminars";
 import { getAdmin } from "@/lib/supabase/server";
 
-const statusLabels: Record<string, string> = { new: "გადასახდელი", paid: "გადახდილი", cancelled: "გაუქმებული" };
 
 const cell = (v: unknown) => {
   let s = v == null ? "" : String(v);
@@ -27,6 +27,36 @@ export async function GET(request: Request) {
   if (s) query = query.eq("status", s);
   const { data, error } = await query;
   if (error) return new Response(error.message, { status: 500 });
+  const safe = (v: string) => v.replace(/[^\w-]/g, "_");
+  const csv = (lines: string[], name: string) =>
+    new Response("\uFEFF" + lines.join("\r\n"), {
+      headers: { "Content-Type": "text/csv; charset=utf-8", "Content-Disposition": `attachment; filename="${name}.csv"` },
+    });
+
+  // Per-studio report: one row per person, grouped by group, with totals.
+  if (url.searchParams.get("format") === "studio" && studio) {
+    const rep = studioReport(sem, studio, (data ?? []) as RegRow[]);
+    const lines = [
+      [`${sem.title.ka} — ${studio}`].map(cell).join(","),
+      "",
+      ["#", "სახელი, გვარი", "დაბ. წელი", "პარტნიორი", "ჯგუფი", "დრო / მწვრთნელი", "თანხა (₾)", "სტატუსი", "ტელეფონი", "ელ-ფოსტა"].map(cell).join(","),
+    ];
+    let n = 0;
+    for (const g of rep.groups) {
+      for (const p of g.people) {
+        n++;
+        lines.push([n, p.name, p.birthYear, p.partner, g.label, g.sessions, p.fee, statusLabels[p.status] ?? p.status, p.phone, p.email].map(cell).join(","));
+      }
+    }
+    lines.push("");
+    for (const g of rep.groups) lines.push([`${g.label} (${g.sessions})`, `${g.people.length} მონაწილე`].map(cell).join(","));
+    lines.push("");
+    lines.push(["მონაწილეები სულ", rep.people].map(cell).join(","));
+    lines.push(["მოსატანი სულ (₾)", rep.due].map(cell).join(","));
+    lines.push(["გადახდილი (₾)", rep.paid].map(cell).join(","));
+    lines.push(["დარჩენილი (₾)", rep.left].map(cell).join(","));
+    return csv(lines, `${safe(sem.slug)}-${safe(studio)}`);
+  }
 
   const head = ["თარიღი", "სტუდია", "ჯგუფი", "ფორმატი", "სახელი", "გვარი", "დაბ. წელი", "პარტნიორის სახელი", "პარტნიორის გვარი", "პარტნიორის დაბ. წელი", "ელ-ფოსტა", "ტელეფონი", "თანხა", "სტატუსი"];
   const lines = [head.map(cell).join(",")];

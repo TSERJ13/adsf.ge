@@ -485,3 +485,23 @@ h2 { font-size: 36px; margin-top: 14px; }
   .danger-zone { flex-direction: column; align-items: flex-start; }
   .session-row { grid-template-columns: 110px 1fr auto; }
 }
+
+/* per-studio sheet */
+.table td.dl { white-space: nowrap; }
+.table td.dl a { font-size: 13px; color: var(--blue); margin-right: 12px; }
+.table td.dl a:hover { text-decoration: underline; }
+.sheet .cards { margin-bottom: 36px; }
+.sheet-group { margin-bottom: 28px; break-inside: avoid; }
+.sheet-group-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 16px; margin-bottom: 10px; }
+.sheet-group-head b { font-family: var(--font-serif); font-size: 17px; }
+.sheet-group-head span { color: var(--gold); font-weight: 600; font-size: 14px; }
+.sheet-group-head em { font-style: normal; color: var(--muted); font-size: 13px; margin-left: auto; }
+@media print {
+  .header, .footer, .stripe, .admin-bar, .lang-fab, .no-print { display: none !important; }
+  body { background: #fff; }
+  .section { padding: 0 !important; }
+  .wrap { max-width: none; padding: 0; }
+  .cards div, .table-wrap { border-color: #ccc; }
+  .table th, .table td { padding: 8px 10px; }
+  .sheet-group { page-break-inside: avoid; }
+}

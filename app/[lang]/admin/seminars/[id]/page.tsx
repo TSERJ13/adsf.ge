@@ -120,19 +120,23 @@ export default async function SeminarDashboard({ params, searchParams }: Props) 
           <div className="table-wrap">
             <table className="table">
               <thead>
-                <tr><th>სტუდია</th><th className="num">რეგისტრაცია</th><th className="num">მონაწილე</th><th className="num">მოსატანი</th><th className="num">გადახდილი</th><th className="num">დარჩენილი</th></tr>
+                <tr><th>სტუდია</th><th>ჩამოტვირთვა</th><th className="num">რეგისტრაცია</th><th className="num">მონაწილე</th><th className="num">მოსატანი</th><th className="num">გადახდილი</th><th className="num">დარჩენილი</th></tr>
               </thead>
               <tbody>
                 {byStudio.map((b) => (
                   <tr key={b.name}>
                     <td><Link href={`/admin/seminars/${id}${qs({ studio: b.name })}`}>{b.name}</Link></td>
+                    <td className="dl">
+                      <Link href={`/admin/seminars/${id}/studio?name=${encodeURIComponent(b.name)}`}>სია / PDF</Link>
+                      <a href={`/admin/export?seminar=${encodeURIComponent(sem.slug)}&studio=${encodeURIComponent(b.name)}&format=studio`}>Excel</a>
+                    </td>
                     <td className="num">{b.regs}</td><td className="num">{b.people}</td>
                     <td className="num">{b.due} ₾</td><td className="num">{b.paid} ₾</td><td className="num">{b.due - b.paid} ₾</td>
                   </tr>
                 ))}
               </tbody>
               <tfoot>
-                <tr><td>სულ</td><td className="num">{tot.regs}</td><td className="num">{tot.people}</td><td className="num">{tot.due} ₾</td><td className="num">{tot.paid} ₾</td><td className="num">{tot.due - tot.paid} ₾</td></tr>
+                <tr><td>სულ</td><td className="dl"><a href={`/admin/export?seminar=${encodeURIComponent(sem.slug)}`}>ყველა (Excel)</a></td><td className="num">{tot.regs}</td><td className="num">{tot.people}</td><td className="num">{tot.due} ₾</td><td className="num">{tot.paid} ₾</td><td className="num">{tot.due - tot.paid} ₾</td></tr>
               </tfoot>
             </table>
           </div>
