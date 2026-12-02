@@ -43,13 +43,6 @@ export default async function StudioSheet({ params, searchParams }: Props) {
             </div>
           </div>
 
-          <div className="cards">
-            <div><small>მონაწილეები</small><b>{rep.people}</b></div>
-            <div><small>მოსატანი</small><b>{rep.due} ₾</b></div>
-            <div><small>გადახდილი</small><b>{rep.paid} ₾</b></div>
-            <div><small>დარჩენილი</small><b>{rep.left} ₾</b></div>
-          </div>
-
           {rep.groups.length === 0 ? (
             <p className="empty">ამ სტუდიიდან რეგისტრაციები არ არის.</p>
           ) : (
@@ -82,6 +75,13 @@ export default async function StudioSheet({ params, searchParams }: Props) {
               </div>
             ))
           )}
+
+          <div className="sheet-total">
+            <div><span>მონაწილეები</span><b>{rep.people}</b></div>
+            <div className="big"><span>სულ მოსატანი</span><b>{rep.due} ₾</b></div>
+            <div><span>გადახდილი</span><b>{rep.paid} ₾</b></div>
+            <div><span>დარჩენილი</span><b>{rep.left} ₾</b></div>
+          </div>
         </div>
       </section>
     </>

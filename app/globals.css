@@ -623,12 +623,31 @@ h2 { font-size: 36px; margin-top: 14px; }
 .glist .gbreak { padding: 6px 16px; background: var(--ivory); border-bottom: 1px solid #f2ece1; font-size: 12px; }
 .glist .gbreak::before, .glist .gbreak::after { border-top-color: #e2d8c5; }
 
-.studios { display: flex; flex-wrap: wrap; gap: 8px; }
-.studios button { padding: 9px 16px; border-radius: 999px; font-size: 14px; }
+.studios { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.studios button { flex: 0 0 calc(25% - 6px); padding: 11px 10px; border-radius: 12px; font-size: 14px; line-height: 1.25; }
 @media (max-width: 700px) {
   .grow { grid-template-columns: 96px 1fr 22px; gap: 10px; padding: 12px 12px; }
   .grow-times b { font-size: 15px; }
-  .studios { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-  .studios button { width: 100%; padding: 12px 10px; border-radius: 12px; }
-  .studios button:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  .studios { gap: 6px; }
+  .studios button { padding: 10px 4px; font-size: 12.5px; border-radius: 10px; display: flex; align-items: center; justify-content: center; min-height: 46px; }
+}
+
+/* studio sheet: totals at the end */
+.sheet-total { margin-top: 28px; border: 1px solid var(--line); border-radius: 14px; background: #fff; padding: 6px 20px; max-width: 460px; margin-left: auto; }
+.sheet-total div { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid #f0e9dc; font-size: 15px; }
+.sheet-total div:last-child { border-bottom: 0; }
+.sheet-total b { font-family: var(--font-display); font-size: 18px; }
+.sheet-total .big b { font-size: 24px; }
+@media print {
+  .sheet .head { margin-bottom: 18px; }
+  .sheet .label { font-size: 11px; }
+  .sheet h2 { font-size: 26px; }
+  .sheet-group { margin-bottom: 16px; }
+  .sheet-group-head { margin-bottom: 6px; }
+  .sheet .table { font-size: 12.5px; }
+  .sheet .table th, .sheet .table td { padding: 6px 8px; }
+  .sheet-total { break-inside: avoid; margin-top: 18px; }
+  /* no browser date/URL in the margins; keep our own page padding */
+  @page { size: A4; margin: 0; }
+  .sheet .wrap { padding: 14mm 12mm !important; }
 }
