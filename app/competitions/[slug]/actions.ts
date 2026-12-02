@@ -47,7 +47,7 @@ export async function submitRegistration(_prev: FormState, form: FormData): Prom
   if (row.note && row.note.length > 1000) return { ok: false, error: "შენიშვნა ძალიან გრძელია." };
 
   const supabase = await createClient();
-  const { error } = await supabase.from("registrations").insert(row);
+  const { error } = await supabase.from("adsf_registrations").insert(row);
   if (error) {
     console.error("registration insert failed", error);
     return { ok: false, error: "ვერ გაიგზავნა. სცადეთ თავიდან ან დაგვიკავშირდით." };

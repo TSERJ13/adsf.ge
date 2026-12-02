@@ -26,13 +26,13 @@ export async function setStatus(form: FormData) {
   const id = String(form.get("id") ?? "");
   const status = String(form.get("status") ?? "");
   if (!["new", "confirmed", "rejected"].includes(status)) return;
-  await supabase.from("registrations").update({ status }).eq("id", id);
+  await supabase.from("adsf_registrations").update({ status }).eq("id", id);
   revalidatePath("/admin");
 }
 
 export async function deleteRegistration(form: FormData) {
   const { supabase, isAdmin } = await getAdmin();
   if (!isAdmin) return;
-  await supabase.from("registrations").delete().eq("id", String(form.get("id") ?? ""));
+  await supabase.from("adsf_registrations").delete().eq("id", String(form.get("id") ?? ""));
   revalidatePath("/admin");
 }

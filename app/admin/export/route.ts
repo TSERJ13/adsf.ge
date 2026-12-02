@@ -32,7 +32,7 @@ export async function GET(request: Request) {
   const url = new URL(request.url);
   const c = url.searchParams.get("c");
   const s = url.searchParams.get("s");
-  let query = supabase.from("registrations").select("*").order("created_at");
+  let query = supabase.from("adsf_registrations").select("*").order("created_at");
   if (c) query = query.eq("competition_slug", c);
   if (s) query = query.eq("status", s);
   const { data, error } = await query;
