@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useState } from "react";
-import type { Seminar } from "@/content/seminars";
+import { groupSessions, type Seminar } from "@/content/seminars";
 import { submitSeminar, type SeminarFormState } from "./actions";
 
 export default function SeminarForm({ seminar }: { seminar: Seminar }) {
@@ -52,10 +52,15 @@ export default function SeminarForm({ seminar }: { seminar: Seminar }) {
           <select name="group" required value={groupId} onChange={(e) => setGroupId(e.target.value)}>
             <option value="" disabled>აირჩიეთ ჯგუფი</option>
             {seminar.groups.map((g) => (
-              <option key={g.id} value={g.id}>{g.time} — {g.label} | {g.coach}</option>
+              <option key={g.id} value={g.id}>{g.label} — {groupSessions(g)}</option>
             ))}
           </select>
         </label>
+        {group && group.sessions.length > 1 && (
+          <p className="full small-note" style={{ margin: 0 }}>
+            ეს ერთი ჯგუფია ორი გაკვეთილით: {groupSessions(group)}. მონაწილე ორივეს ესწრება.
+          </p>
+        )}
         {group?.kind === "both" && (
           <div className="full choice">
             <span>ფორმატი</span>

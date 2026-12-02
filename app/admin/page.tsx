@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { currentSeminar, groupLabel, kindLabels, participants } from "@/content/seminars";
+import { currentSeminar, groupLabel, groupSessions, kindLabels, participants } from "@/content/seminars";
 import { getAdmin } from "@/lib/supabase/server";
 import { deleteRegistration, setStatus, signOut } from "./actions";
 
@@ -140,7 +140,7 @@ export default async function AdminPage({ searchParams }: Props) {
                   const counts = sem.studios.map((st) => cell(g.id, st));
                   return (
                     <tr key={g.id}>
-                      <td><Link href={`/admin${qs({ group: g.id })}`}>{g.time} · {g.label}</Link><br /><small>{g.coach}</small></td>
+                      <td><Link href={`/admin${qs({ group: g.id })}`}>{g.label}</Link><br /><small>{groupSessions(g)}</small></td>
                       {counts.map((c, i) => <td key={i} className="num">{c || ""}</td>)}
                       <td className="num"><b>{counts.reduce((a, b) => a + b, 0)}</b></td>
                     </tr>
@@ -161,7 +161,7 @@ export default async function AdminPage({ searchParams }: Props) {
         <div className="filters">
           <Link href={`/admin${qs({ group: undefined })}`} className={!group ? "on" : ""}>ყველა ჯგუფი</Link>
           {sem.groups.map((g) => (
-            <Link key={g.id} href={`/admin${qs({ group: g.id })}`} className={group === g.id ? "on" : ""}>{g.time} {g.coach}</Link>
+            <Link key={g.id} href={`/admin${qs({ group: g.id })}`} className={group === g.id ? "on" : ""}>{g.label.replace(/ \(.*\)/, "")} {groupSessions(g)}</Link>
           ))}
         </div>
         <div className="filters">

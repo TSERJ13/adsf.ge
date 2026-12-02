@@ -1,6 +1,6 @@
 "use server";
 
-import { getSeminar, groupLabel, kindLabels, participants } from "@/content/seminars";
+import { getSeminar, groupLabel, groupTime, kindLabels, participants } from "@/content/seminars";
 import { sendEmail } from "@/lib/email";
 import { seminarConfirmationEmail } from "@/lib/emails/seminarConfirmation";
 import { site } from "@/content/site";
@@ -88,9 +88,9 @@ export async function submitSeminar(_prev: SeminarFormState, form: FormData): Pr
       seminarTitle: seminar.title,
       dates: seminar.dates,
       names,
-      groupTime: group.time,
+      groupTime: groupTime(group),
       groupLabel: group.label,
-      coach: group.coach,
+      coach: group.sessions.map((x) => `${x.coach} (${x.time})`).join(", "),
       kind: kindLabels[kind],
       studio,
       fee,

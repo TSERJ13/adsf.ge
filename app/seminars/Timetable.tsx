@@ -1,22 +1,18 @@
 import type { Seminar } from "@/content/seminars";
 
-/** Compact timetable card, including the 13:00 break row. */
+/** Compact timetable card: every session in time order, plus the 13:00 break. */
 export default function Timetable({ seminar }: { seminar: Seminar }) {
-  const rows: { time: string; label: string; coach?: string; muted?: boolean }[] = [];
-  for (const g of seminar.groups) {
-    if (g.time >= "13:00" && !rows.some((r) => r.time === "13:00")) {
-      rows.push({ time: "13:00", label: "დასვენება", muted: true });
-    }
-    rows.push({ time: g.time, label: g.label, coach: g.coach });
-  }
+  type Row = { time: string; label: string; coach?: string; muted?: boolean };
+  const sessions: Row[] = seminar.groups.flatMap((g) =>
+    g.sessions.map((x) => ({ time: x.time, label: g.label, coach: x.coach })),
+  );
+  const rows = [...sessions, { time: "13:00", label: "დასვენება", muted: true }].sort((a, b) =>
+    a.time.localeCompare(b.time),
+  );
   const teacherNote = seminar.notes.find((n) => n.startsWith("პედაგოგ"));
 
   return (
     <div className="tt">
-      <div className="tt-head">
-        <div className="label">განრიგი</div>
-        <b>{seminar.dates}</b>
-      </div>
       <ul>
         {rows.map((r) => (
           <li key={r.time + r.label} className={r.muted ? "muted" : undefined}>

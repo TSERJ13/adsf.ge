@@ -284,8 +284,15 @@ h2 { font-size: 36px; margin-top: 14px; }
 .section.sem { padding-top: 60px; }
 .sem-grid { display: grid; grid-template-columns: 1fr 380px; gap: 56px; align-items: start; }
 .sem-side { order: 2; position: sticky; top: 24px; }
-.tt-fold summary { display: none; }
-.tt { background: var(--ink); color: #fff; border-radius: 18px; padding: 26px 26px 22px; }
+.tt-fold summary {
+  display: flex; justify-content: space-between; align-items: center; cursor: pointer; list-style: none;
+  background: var(--ink); color: #fff; border-radius: 14px; padding: 16px 20px; font-weight: 600; font-size: 15px;
+}
+.tt-fold summary::-webkit-details-marker { display: none; }
+.tt-fold summary::after { content: "+"; color: var(--gold-light); font-size: 20px; line-height: 1; }
+.tt-fold[open] summary { border-radius: 14px 14px 0 0; }
+.tt-fold[open] summary::after { content: "–"; }
+.tt { background: var(--ink); color: #fff; border-radius: 0 0 14px 14px; padding: 4px 20px 18px; }
 .tt-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding-bottom: 14px; border-bottom: 1px solid #26324c; }
 .tt-head b { font-weight: 500; font-size: 13.5px; color: #c9cfdc; }
 .tt ul { list-style: none; }
@@ -300,16 +307,6 @@ h2 { font-size: 36px; margin-top: 14px; }
   .section.sem { padding-top: 32px; }
   .sem-grid { grid-template-columns: 1fr; gap: 32px; }
   .sem-side { order: 0; position: static; }
-  .tt-fold summary {
-    display: flex; justify-content: space-between; align-items: center; cursor: pointer; list-style: none;
-    background: var(--ink); color: #fff; border-radius: 14px; padding: 16px 20px; font-weight: 600;
-  }
-  .tt-fold summary::-webkit-details-marker { display: none; }
-  .tt-fold summary::after { content: "+"; color: var(--gold-light); font-size: 20px; }
-  .tt-fold[open] summary { border-radius: 14px 14px 0 0; }
-  .tt-fold[open] summary::after { content: "–"; }
-  .tt-fold .tt { border-radius: 0 0 14px 14px; padding-top: 6px; }
-  .tt-fold .tt-head { display: none; }
   .tt li { grid-template-columns: 50px 1fr; }
   .tt-coach { grid-column: 2; justify-self: start; }
 }

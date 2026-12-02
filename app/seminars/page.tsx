@@ -15,8 +15,8 @@ export default function SeminarsPage() {
       <section className="section sem">
         <div className="wrap sem-grid">
           <aside className="sem-side">
-            <details className="tt-fold" open>
-              <summary>განრიგი</summary>
+            <details className="tt-fold">
+              <summary>განრიგი · {s.dates}</summary>
               <Timetable seminar={s} />
             </details>
           </aside>
