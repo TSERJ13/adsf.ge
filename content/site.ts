@@ -34,7 +34,6 @@ export const site = {
 // To bring a section back, move it into `nav` and remove its path from HIDDEN in proxy.ts.
 export const nav: { path: string; label: L }[] = [
   { path: "/seminars", label: { ka: "სემინარი", ru: "Семинар", en: "Seminar" } },
-  { path: "/participants", label: { ka: "მონაწილეები", ru: "Участники", en: "Participants" } },
 ];
 
 export const navLater: { path: string; label: L }[] = [

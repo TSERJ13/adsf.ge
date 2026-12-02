@@ -22,9 +22,6 @@ export default function SeminarView({ seminar: s, others, lang }: { seminar: Sem
             {coaches.length > 0 && <div><small>{t.coaches}</small><b>{coaches.join(", ")}</b></div>}
             {days > 1 && <div><small>{t.days}</small><b>{days}</b></div>}
           </div>
-          <Link href={href(lang, `/seminars/${s.slug}/participants`)} className="btn btn-outline hero-cta">
-            {t.seeParticipants} →
-          </Link>
         </div>
       </section>
 

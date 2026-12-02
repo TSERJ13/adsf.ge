@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useState } from "react";
-import type { GroupKind, Seminar, SeminarGroup } from "@/content/seminars";
+import { slugify, type GroupKind, type Seminar, type SeminarGroup } from "@/content/seminars";
 import { saveSeminar, type SaveState } from "../actions";
 
 type LText = { ka: string; ru: string; en: string };
@@ -46,7 +46,14 @@ function LangInputs({ value, onChange, label, required, multiline }: {
 
 export default function SeminarForm({ seminar, defaultStudios }: { seminar?: Seminar; defaultStudios: string[] }) {
   const [state, action, pending] = useActionState<SaveState, FormData>(saveSeminar, null);
-  const [title, setTitle] = useState<LText>(seminar?.title ?? emptyL());
+  const [title, setTitleState] = useState<LText>(seminar?.title ?? emptyL());
+  const [slug, setSlug] = useState(seminar?.slug ?? "");
+  const [slugTouched, setSlugTouched] = useState(!!seminar);
+  // While creating, suggest the URL name from the Georgian title until the admin edits it.
+  const setTitle = (v: LText) => {
+    setTitleState(v);
+    if (!slugTouched) setSlug(slugify(v.ka));
+  };
   const [startDate, setStart] = useState(seminar?.startDate ?? "");
   const [endDate, setEnd] = useState(seminar?.endDate ?? "");
   const [fee, setFee] = useState(String(seminar?.feePerPerson ?? 50));
@@ -71,6 +78,7 @@ export default function SeminarForm({ seminar, defaultStudios }: { seminar?: Sem
 
   const payload = JSON.stringify({
     id: seminar?.id,
+    slug,
     title,
     startDate,
     endDate,
@@ -90,6 +98,18 @@ export default function SeminarForm({ seminar, defaultStudios }: { seminar?: Sem
       <fieldset>
         <legend>ძირითადი</legend>
         <LangInputs label="სემინარის სახელი" value={title} onChange={setTitle} required />
+        <label className="full">ბმულის სახელი <small>ლათინური ასოები, ციფრები და ტირე</small>
+          <div className="slug-input">
+            <span>adsf.ge/seminars/</span>
+            <input
+              value={slug}
+              required
+              pattern="[a-z0-9]+(-[a-z0-9]+)*"
+              onChange={(e) => { setSlugTouched(true); setSlug(e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, "-")); }}
+            />
+          </div>
+          {seminar && seminar.slug !== slug && <small className="warn">ბმული შეიცვლება — ძველი ბმული აღარ იმუშავებს.</small>}
+        </label>
         <label>დაწყება<input type="date" value={startDate} onChange={(e) => { setStart(e.target.value); if (!endDate) setEnd(e.target.value); }} required /></label>
         <label>დასრულება<input type="date" value={endDate} onChange={(e) => setEnd(e.target.value)} required /></label>
         <label>საფასური ერთ მონაწილეზე (₾)<input type="number" min={0} value={fee} onChange={(e) => setFee(e.target.value)} required /></label>

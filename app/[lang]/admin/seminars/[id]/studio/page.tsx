@@ -18,7 +18,7 @@ export default async function StudioSheet({ params, searchParams }: Props) {
   const { name } = await searchParams;
   const { data: semRow } = await supabase.from("adsf_seminars").select("*").eq("id", id).maybeSingle();
   if (!semRow || !name) notFound();
-  const sem = toSeminar(semRow);
+  const sem = toSeminar(semRow, true);
   const { data } = await supabase.from("adsf_seminar_registrations").select("*").eq("seminar", sem.slug).eq("studio", name).order("created_at");
   const rep = studioReport(sem, name, (data ?? []) as RegRow[]);
   const csvHref = `/admin/export?seminar=${encodeURIComponent(sem.slug)}&studio=${encodeURIComponent(name)}&format=studio`;

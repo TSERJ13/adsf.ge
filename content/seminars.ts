@@ -27,6 +27,8 @@ export type Seminar = {
   studios: string[];
   groups: SeminarGroup[];
   breaks: string[];
+  /** Secret part of the private participants link (admin only). */
+  participantsKey?: string;
 };
 
 /** "4–6 დეკემბერი, 2026" / "4–6 декабря 2026" / "4–6 December 2026" */
@@ -64,4 +66,22 @@ export function coachColors(groups: SeminarGroup[]) {
   const names = Array.from(new Set(groups.flatMap((g) => g.sessions.map((s) => s.coach)))).filter((c) => !c.includes("&"));
   const cls = (coach: string) => (coach.includes("&") ? "c-both" : `c-${names.indexOf(coach) % 4}`);
   return { names, cls };
+}
+
+const geo: Record<string, string> = {
+  ა: "a", ბ: "b", გ: "g", დ: "d", ე: "e", ვ: "v", ზ: "z", თ: "t", ი: "i", კ: "k", ლ: "l", მ: "m", ნ: "n", ო: "o",
+  პ: "p", ჟ: "zh", რ: "r", ს: "s", ტ: "t", უ: "u", ფ: "p", ქ: "k", ღ: "gh", ყ: "q", შ: "sh", ჩ: "ch", ც: "ts",
+  ძ: "dz", წ: "ts", ჭ: "ch", ხ: "kh", ჯ: "j", ჰ: "h",
+};
+/** "სემინარი დეკემბერი 2026" -> "seminari-dekemberi-2026" (URL name suggestion). */
+export function slugify(text: string) {
+  return text
+    .toLowerCase()
+    .split("")
+    .map((c) => geo[c] ?? c)
+    .join("")
+    .normalize("NFKD")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 60);
 }

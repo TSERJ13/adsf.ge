@@ -15,7 +15,7 @@ export default async function AdminHome() {
     supabase.from("adsf_seminars").select("*").order("start_date", { ascending: false }),
     supabase.from("adsf_seminar_registrations").select("seminar, kind, status"),
   ]);
-  const seminars = (semRows ?? []).map(toSeminar);
+  const seminars = (semRows ?? []).map((r) => toSeminar(r));
   const regs = regRows ?? [];
 
   return (

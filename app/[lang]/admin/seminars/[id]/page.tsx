@@ -4,7 +4,8 @@ import { notFound } from "next/navigation";
 import { groupLabel, groupSessions, kindLabels, participants, seminarDates } from "@/content/seminars";
 import { tr } from "@/lib/i18n";
 import { toSeminar } from "@/lib/seminars";
-import { deleteRegistration, setStatus, toggleRegistration } from "../../actions";
+import { deleteRegistration, regenerateParticipantsKey, setStatus, toggleRegistration } from "../../actions";
+import CopyLink from "../CopyLink";
 import { AdminBar, NoAccess, requireAdmin } from "../../AdminShell";
 
 export const metadata: Metadata = { title: "ადმინი", robots: { index: false } };
@@ -40,7 +41,7 @@ export default async function SeminarDashboard({ params, searchParams }: Props) 
   const { id } = await params;
   const { data: semRow } = await supabase.from("adsf_seminars").select("*").eq("id", id).maybeSingle();
   if (!semRow) notFound();
-  const sem = toSeminar(semRow);
+  const sem = toSeminar(semRow, true);
   const price = sem.feePerPerson;
   const { studio, group, s } = await searchParams;
 
@@ -103,9 +104,24 @@ export default async function SeminarDashboard({ params, searchParams }: Props) 
             <a className="link" href={`/seminars/${sem.slug}`} target="_blank">საიტზე ნახვა ↗</a>
           </div>
         </div>
-        <p className={`badge ${sem.registrationOpen ? "on" : ""}`} style={{ marginTop: -24, marginBottom: 32 }}>
+        <p className={`badge ${sem.registrationOpen ? "on" : ""}`} style={{ marginTop: -24, marginBottom: 24 }}>
           {sem.registrationOpen ? "რეგისტრაცია ღიაა" : "რეგისტრაცია დახურულია"}
         </p>
+
+        <div className="links-panel">
+          <div>
+            <small>საჯარო ბმული — რეგისტრაცია</small>
+            <CopyLink url={`https://www.adsf.ge/seminars/${sem.slug}`} />
+          </div>
+          <div>
+            <small>მონაწილეების სია — მხოლოდ თქვენთვის (ვისაც გაუგზავნით)</small>
+            <CopyLink url={`https://www.adsf.ge/seminars/${sem.slug}/participants/${sem.participantsKey ?? ""}`} />
+            <form action={regenerateParticipantsKey} className="regen">
+              <input type="hidden" name="id" value={sem.id} />
+              <button className="link as-button" title="ძველი ბმული აღარ იმუშავებს">ახალი ბმულის გენერაცია</button>
+            </form>
+          </div>
+        </div>
 
         {error && <div className="notice err">მონაცემები ვერ ჩაიტვირთა: {error.message}</div>}
 

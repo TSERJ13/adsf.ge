@@ -56,6 +56,7 @@ export type SaveState = { error?: string } | null;
 
 type Payload = {
   id?: string;
+  slug: string;
   title: { ka: string; ru: string; en: string };
   startDate: string;
   endDate: string;
@@ -132,15 +133,24 @@ export async function saveSeminar(_prev: SaveState, form: FormData): Promise<Sav
     groups,
   };
 
+  // The seminar's URL name: adsf.ge/seminars/<slug>
+  const slug = clean(p.slug, 60).toLowerCase();
+  if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug) || slug.length < 2) {
+    return { error: "ბმულის სახელი: მხოლოდ ლათინური ასოები, ციფრები და ტირე (მაგ. seminari-dekemberi-2026)." };
+  }
+  const { data: clash } = await supabase.from("adsf_seminars").select("id").eq("slug", slug).maybeSingle();
+  if (clash && clash.id !== p.id) return { error: "ეს ბმულის სახელი უკვე დაკავებულია სხვა სემინარზე." };
+
   let id = p.id;
   if (id) {
-    const { error } = await supabase.from("adsf_seminars").update(row).eq("id", id);
+    const { data: old } = await supabase.from("adsf_seminars").select("slug").eq("id", id).maybeSingle();
+    const { error } = await supabase.from("adsf_seminars").update({ ...row, slug }).eq("id", id);
     if (error) return { error: `ვერ შეინახა: ${error.message}` };
+    // Registrations point at the seminar by its slug: move them along when it changes.
+    if (old && old.slug !== slug) {
+      await supabase.from("adsf_seminar_registrations").update({ seminar: slug }).eq("seminar", old.slug);
+    }
   } else {
-    // Slug from the start date, e.g. "2027-03-14"; add a suffix if it is taken.
-    let slug = p.startDate;
-    const { data: taken } = await supabase.from("adsf_seminars").select("slug").like("slug", `${slug}%`);
-    if (taken?.some((t) => t.slug === slug)) slug = `${slug}-${(taken?.length ?? 0) + 1}`;
     const { data, error } = await supabase.from("adsf_seminars").insert({ ...row, slug }).select("id").single();
     if (error) return { error: `ვერ შეინახა: ${error.message}` };
     id = data.id;
@@ -162,4 +172,13 @@ export async function deleteSeminar(form: FormData) {
   revalidatePath("/admin", "layout");
   refreshPublic();
   redirect("/admin");
+}
+
+/** New secret for the private participants link (the old link stops working). */
+export async function regenerateParticipantsKey(form: FormData) {
+  const { supabase, isAdmin } = await getAdmin();
+  if (!isAdmin) return;
+  const key = crypto.randomUUID().replace(/-/g, "").slice(0, 10);
+  await supabase.from("adsf_seminars").update({ participants_key: key }).eq("id", String(form.get("id") ?? ""));
+  revalidatePath("/admin", "layout");
 }

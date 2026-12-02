@@ -4,7 +4,7 @@ import { SUPABASE_ANON_KEY, SUPABASE_URL } from "@/lib/supabase/env";
 
 const PREFIXED = /^\/(ka|ru|en)(\/|$)/;
 // Sections that are open to the public for now; everything else goes to the seminar page.
-const OPEN = ["/seminars", "/participants", "/admin"];
+const OPEN = ["/seminars", "/admin"];
 
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;

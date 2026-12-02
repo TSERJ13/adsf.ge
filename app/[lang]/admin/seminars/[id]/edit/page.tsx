@@ -14,7 +14,7 @@ export default async function EditSeminar({ params }: { params: Promise<{ id: st
   const { id } = await params;
   const { data } = await supabase.from("adsf_seminars").select("*").eq("id", id).maybeSingle();
   if (!data) notFound();
-  const sem = toSeminar(data);
+  const sem = toSeminar(data, true);
   const { count } = await supabase.from("adsf_seminar_registrations").select("id", { count: "exact", head: true }).eq("seminar", sem.slug);
 
   return (

@@ -19,11 +19,15 @@ type Row = {
   studios: string[];
   groups: Seminar["groups"];
   breaks: string[];
+  participants_key?: string;
 };
 
 const emptyL: L = { ka: "", ru: "", en: "" };
+// Public columns only (participants_key is not readable by visitors).
+const PUBLIC_COLS = "id, slug, title, start_date, end_date, registration_open, fee_per_person, fee_note, note, studios, groups, breaks";
 
-export function toSeminar(r: Row): Seminar {
+/** Map a DB row; the private participants key is only kept for admin pages (withKey). */
+export function toSeminar(r: Row, withKey = false): Seminar {
   return {
     id: r.id,
     slug: r.slug,
@@ -37,17 +41,18 @@ export function toSeminar(r: Row): Seminar {
     studios: r.studios ?? [],
     groups: r.groups ?? [],
     breaks: r.breaks ?? [],
+    participantsKey: withKey ? r.participants_key : undefined,
   };
 }
 
 export async function listSeminars(): Promise<Seminar[]> {
-  const { data, error } = await publicDb().from("adsf_seminars").select("*").order("start_date", { ascending: false });
+  const { data, error } = await publicDb().from("adsf_seminars").select(PUBLIC_COLS).order("start_date", { ascending: false });
   if (error) console.error("listSeminars", error);
-  return ((data ?? []) as Row[]).map(toSeminar);
+  return ((data ?? []) as Row[]).map((r) => toSeminar(r));
 }
 
 export async function getSeminarBySlug(slug: string): Promise<Seminar | null> {
-  const { data } = await publicDb().from("adsf_seminars").select("*").eq("slug", slug).maybeSingle();
+  const { data } = await publicDb().from("adsf_seminars").select(PUBLIC_COLS).eq("slug", slug).maybeSingle();
   return data ? toSeminar(data as Row) : null;
 }
 
@@ -61,8 +66,11 @@ export async function currentSeminar(): Promise<Seminar | null> {
 export type PublicParticipant = { group_id: string; kind: string; studio: string; p1: string; p2: string | null; created_at: string };
 
 /** Registered participants for the public list (names, studio, group only). */
-export async function getPublicParticipants(slug: string): Promise<PublicParticipant[]> {
-  const { data, error } = await publicDb().rpc("adsf_public_participants", { p_seminar: slug });
+export async function getPublicParticipants(slug: string, key: string): Promise<PublicParticipant[] | null> {
+  const db = publicDb();
+  const { data: ok } = await db.rpc("adsf_participants_key_ok", { p_seminar: slug, p_key: key });
+  if (ok !== true) return null; // wrong link
+  const { data, error } = await db.rpc("adsf_public_participants", { p_seminar: slug, p_key: key });
   if (error) console.error("getPublicParticipants", error);
   return (data ?? []) as PublicParticipant[];
 }
