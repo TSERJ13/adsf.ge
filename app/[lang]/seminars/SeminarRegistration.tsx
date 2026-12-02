@@ -1,214 +1,183 @@
 "use client";
 
-import { useActionState, useEffect, useRef, useState } from "react";
-import { createPortal } from "react-dom";
-import { breakLabel, coachColors, groupSessions, seminarDates, type Seminar } from "@/content/seminars";
+import { useActionState, useState } from "react";
+import { breakLabel, coachColors, kindLabels, type Seminar } from "@/content/seminars";
 import { getDict } from "@/lib/dict";
 import { tr, type Lang } from "@/lib/i18n";
-import Select from "@/components/Select";
 import { submitSeminar, type SeminarFormState } from "./actions";
 
 export default function SeminarRegistration({ seminar, lang }: { seminar: Seminar; lang: Lang }) {
   const t = getDict(lang);
-  const { names: coaches, cls: coachClass } = coachColors(seminar.groups);
-  const dates = seminarDates(seminar, lang);
+  const { cls: coachClass } = coachColors(seminar.groups);
   const [state, action, pending] = useActionState<SeminarFormState, FormData>(submitSeminar, null);
   const [groupId, setGroupId] = useState("");
   const [studio, setStudio] = useState("");
   const [choice, setChoice] = useState<"solo" | "couple">("solo");
-  const [ttOpen, setTtOpen] = useState(false);
-  const ttRef = useRef<HTMLDivElement>(null);
-  const panelRef = useRef<HTMLDivElement>(null);
-
-  // The timetable floats over the page; close it on outside click or Esc.
-  useEffect(() => {
-    if (!ttOpen) return;
-    const onClick = (e: MouseEvent) => {
-      const t = e.target as Node;
-      if (!ttRef.current?.contains(t) && !panelRef.current?.contains(t)) setTtOpen(false);
-    };
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setTtOpen(false);
-    document.addEventListener("mousedown", onClick);
-    document.addEventListener("keydown", onKey);
-    return () => {
-      document.removeEventListener("mousedown", onClick);
-      document.removeEventListener("keydown", onKey);
-    };
-  }, [ttOpen]);
 
   const group = seminar.groups.find((g) => g.id === groupId);
   const kind = !group ? null : group.kind === "both" ? choice : group.kind;
   const isTeacher = kind === "teacher";
+  const people = kind === "couple" ? 2 : 1;
+  const total = kind ? people * seminar.feePerPerson : 0;
 
-  type Row = { time: string; label: string; coach?: string; groupId?: string };
-  const rows: Row[] = [
-    ...seminar.groups.flatMap((g) => g.sessions.map((x) => ({ time: x.time, label: tr(g.label, lang), coach: x.coach, groupId: g.id }))),
-    ...seminar.breaks.map((b) => ({ time: b, label: tr(breakLabel, lang) })),
-  ].sort((a, b) => a.time.localeCompare(b.time));
-
-  const pick = (id: string) => {
-    setGroupId(id);
-    setTtOpen(false);
-  };
-
-  const timetable = (
-    <div ref={ttRef} className={`tt-box${ttOpen ? " open" : ""}`}>
-      <button type="button" className="tt-toggle" onClick={() => setTtOpen((v) => !v)} aria-expanded={ttOpen}>
-        <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden><circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" strokeWidth="1.4" /><path d="M8 4.5V8l2.5 1.6" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" /></svg>
-        {t.timetable} <small>{dates}</small>
-      </button>
-      {ttOpen &&
-        createPortal(
-        <div ref={panelRef} className="tt-layer">
-        <div className="tt-backdrop" onClick={() => setTtOpen(false)} />
-        <div className="tt" role="dialog" aria-label={t.timetable}>
-          <div className="tt-sheet-head">
-            <span>
-              {t.timetable} <small>{dates}</small>
-            </span>
-            <button type="button" onClick={() => setTtOpen(false)} aria-label="✕">✕</button>
-          </div>
-          <div className="tt-legend">
-            {coaches.map((c) => (
-              <span key={c} className={coachClass(c)}><b />{c}</span>
-            ))}
-            <em>{t.tapToChoose}</em>
-          </div>
-          <ol className="tt-line">
-            {rows.map((r) =>
-              r.groupId ? (
-                <li key={r.time + r.label} className={`${coachClass(r.coach!)}${r.groupId === groupId ? " sel" : ""}`}>
-                  <button type="button" onClick={() => pick(r.groupId!)}>
-                    <span className="tt-time">{r.time}</span>
-                    <span className="tt-dot" />
-                    <span className="tt-body">
-                      <span className="tt-label">{r.label}</span>
-                      <span className="tt-coach">{r.coach}</span>
-                    </span>
-                    {r.groupId === groupId && <span className="tt-sel">✓ {t.selected}</span>}
-                  </button>
-                </li>
-              ) : (
-                <li key={r.time + "brk"} className="brk">
-                  <span className="tt-time">{r.time}</span>
-                  <span className="tt-dot" />
-                  <span className="tt-label">{r.label}</span>
-                </li>
-              ),
-            )}
-          </ol>
-          {tr(seminar.note, lang) && <p className="tt-note">{tr(seminar.note, lang)}</p>}
-        </div>
-      </div>,
-        document.body,
-      )}
-    </div>
-  );
+  // Groups in time order, with breaks slotted in.
+  const firstTime = (g: (typeof seminar.groups)[number]) => g.sessions[0]?.time ?? "";
+  const ordered = [...seminar.groups].sort((a, b) => firstTime(a).localeCompare(firstTime(b)));
+  const items: ({ type: "group"; g: (typeof seminar.groups)[number] } | { type: "break"; time: string })[] = [];
+  const breaks = [...seminar.breaks].sort();
+  for (const g of ordered) {
+    while (breaks.length && breaks[0] <= firstTime(g)) items.push({ type: "break", time: breaks.shift()! });
+    items.push({ type: "group", g });
+  }
+  for (const b of breaks) items.push({ type: "break", time: b });
 
   if (state?.ok) {
     return (
-      <div className="sem-grid">
-        <div className="sem-top">{timetable}</div>
-        <div className="notice ok">
-          <b>{t.registered}</b>
-          {state.summary && <div style={{ marginTop: 6 }}>{state.summary}</div>}
-          <div style={{ marginTop: 6 }}>{t.confirmSent}</div>
-          <button className="link as-button" style={{ marginTop: 14 }} onClick={() => window.location.reload()}>
-            {t.registerAnother}
-          </button>
-        </div>
+      <div className="reg-done">
+        <div className="reg-done-icon">✓</div>
+        <h3>{t.registered}</h3>
+        {state.summary && <p>{state.summary}</p>}
+        <p className="muted">{t.confirmSent}</p>
+        <button className="btn btn-light" onClick={() => window.location.reload()}>{t.registerAnother}</button>
       </div>
     );
   }
 
   return (
-    <div className="sem-grid">
-      <div className="sem-top">{timetable}</div>
-      <form action={action} className="form" id="reg-form">
-        <input type="hidden" name="seminar" value={seminar.slug} />
-        <input type="hidden" name="lang" value={lang} />
-        <input type="text" name="website" tabIndex={-1} autoComplete="off" className="hp" aria-hidden />
+    <form action={action} className="reg">
+      <input type="hidden" name="seminar" value={seminar.slug} />
+      <input type="hidden" name="lang" value={lang} />
+      <input type="hidden" name="group" value={groupId} />
+      <input type="hidden" name="studio" value={studio} />
+      <input type="text" name="website" tabIndex={-1} autoComplete="off" className="hp" aria-hidden />
 
-        <fieldset>
-          <legend>{t.stepStudioGroup}</legend>
-          <div className="field">
-            <span className="field-label">{t.studio}</span>
-            <Select
-              name="studio"
-              value={studio}
-              onChange={setStudio}
-              placeholder={t.chooseStudio}
-              options={seminar.studios.map((x) => ({ value: x, label: x }))}
-            />
-          </div>
-          <div className="field">
-            <span className="field-label">{t.group}</span>
-            <Select
-              name="group"
-              value={groupId}
-              onChange={setGroupId}
-              placeholder={t.chooseGroup}
-              options={seminar.groups.map((g) => ({
-                value: g.id,
-                label: tr(g.label, lang),
-                sub: (
-                  <span className="sel-sessions">
-                    {g.sessions.map((x) => (
-                      <span key={x.time} className={coachClass(x.coach)}><b />{x.time} · {x.coach}</span>
+      <div className="reg-main">
+        {/* 1. Group = the timetable */}
+        <section className="step">
+          <h3 className="step-title"><span>1</span>{t.stepGroup}</h3>
+          <div className="gcards" role="radiogroup" aria-label={t.stepGroup}>
+            {items.map((it) =>
+              it.type === "break" ? (
+                <div key={"b" + it.time} className="gbreak">
+                  <span>{it.time}</span>
+                  {tr(breakLabel, lang)}
+                </div>
+              ) : (
+                <button
+                  key={it.g.id}
+                  type="button"
+                  role="radio"
+                  aria-checked={groupId === it.g.id}
+                  className={`gcard${groupId === it.g.id ? " on" : ""}`}
+                  onClick={() => setGroupId(it.g.id)}
+                >
+                  <span className="gcard-times">
+                    {it.g.sessions.map((s) => (
+                      <span key={s.time} className={coachClass(s.coach)}>
+                        <b>{s.time}</b>
+                        <i>{s.coach}</i>
+                      </span>
                     ))}
                   </span>
-                ),
-              }))}
-            />
+                  <span className="gcard-label">{tr(it.g.label, lang)}</span>
+                  <span className="gcard-meta">
+                    <em>{kindLabels[lang][it.g.kind]}</em>
+                    {it.g.sessions.length > 1 && <em>{t.lessonsNote}</em>}
+                  </span>
+                  <span className="gcard-check" aria-hidden>✓</span>
+                </button>
+              ),
+            )}
           </div>
-          {group && group.sessions.length > 1 && (
-            <p className="full small-note" style={{ margin: 0 }}>{t.twoSessions(groupSessions(group))}</p>
-          )}
+          {tr(seminar.note, lang) && <p className="step-note">{tr(seminar.note, lang)}</p>}
           {group?.kind === "both" && (
-            <div className="full choice">
-              <span>{t.format}</span>
-              <label className="radio"><input type="radio" name="kind" value="solo" checked={choice === "solo"} onChange={() => setChoice("solo")} /> {t.solo}</label>
-              <label className="radio"><input type="radio" name="kind" value="couple" checked={choice === "couple"} onChange={() => setChoice("couple")} /> {t.couple}</label>
+            <div className="seg" role="radiogroup" aria-label={t.format}>
+              <span>{t.format}:</span>
+              {(["solo", "couple"] as const).map((k) => (
+                <label key={k} className={choice === k ? "on" : undefined}>
+                  <input type="radio" name="kind" value={k} checked={choice === k} onChange={() => setChoice(k)} />
+                  {k === "solo" ? t.solo : t.couple}
+                </label>
+              ))}
             </div>
           )}
-        </fieldset>
+        </section>
 
-        {kind && (
-          <fieldset className="three">
-            <legend>2. {kind === "couple" ? t.couple : isTeacher ? t.teacher : t.participant}</legend>
-            <label>{t.firstName}<input name="p1_first" required maxLength={80} /></label>
-            <label>{t.lastName}<input name="p1_last" required maxLength={80} /></label>
-            {!isTeacher && (
-              <label>{t.birthYear}<input name="p1_birth_year" required inputMode="numeric" pattern="\d{4}" placeholder={t.yearPh} maxLength={4} /></label>
+        {/* 2. Studio */}
+        <section className="step">
+          <h3 className="step-title"><span>2</span>{t.stepStudio}</h3>
+          <div className="studios" role="radiogroup" aria-label={t.stepStudio}>
+            {seminar.studios.map((s) => (
+              <button key={s} type="button" role="radio" aria-checked={studio === s} className={studio === s ? "on" : undefined} onClick={() => setStudio(s)}>
+                {s}
+              </button>
+            ))}
+          </div>
+        </section>
+
+        {/* 3. Participant(s) */}
+        <section className={`step${kind ? "" : " dim"}`}>
+          <h3 className="step-title"><span>3</span>{kind === "couple" ? t.couple : isTeacher ? t.teacher : t.stepPerson}</h3>
+          {kind ? (
+            <div className="form fields">
+              <div className="frow">
+                <label>{t.firstName}<input name="p1_first" required maxLength={80} /></label>
+                <label>{t.lastName}<input name="p1_last" required maxLength={80} /></label>
+                {!isTeacher && (
+                  <label className="year">{t.birthYear}<input name="p1_birth_year" required inputMode="numeric" pattern="\d{4}" placeholder={t.yearPh} maxLength={4} /></label>
+                )}
+              </div>
+              {kind === "couple" && (
+                <div className="frow">
+                  <label>{t.partnerFirst}<input name="p2_first" required maxLength={80} /></label>
+                  <label>{t.partnerLast}<input name="p2_last" required maxLength={80} /></label>
+                  <label className="year">{t.birthYear}<input name="p2_birth_year" required inputMode="numeric" pattern="\d{4}" placeholder={t.yearPh} maxLength={4} /></label>
+                </div>
+              )}
+            </div>
+          ) : (
+            <p className="step-hint">{t.chooseGroup}</p>
+          )}
+        </section>
+
+        {/* 4. Contact */}
+        <section className={`step${kind ? "" : " dim"}`}>
+          <h3 className="step-title"><span>4</span>{t.stepContact}</h3>
+          {kind && (
+            <div className="form fields">
+              <div className="frow two">
+                <label>{t.email} <small>{t.emailHint}</small><input name="email" type="email" required maxLength={200} /></label>
+                <label>{t.phone} <small>{t.optional}</small><input name="phone" type="tel" maxLength={40} /></label>
+              </div>
+            </div>
+          )}
+        </section>
+      </div>
+
+      {/* Summary */}
+      <aside className="reg-side">
+        <div className="sumcard">
+          <div className="sumcard-title">{t.summary}</div>
+          <dl>
+            <div><dt>{t.group}</dt><dd>{group ? tr(group.label, lang) : <span className="muted">{t.notChosen}</span>}</dd></div>
+            {group && (
+              <div><dt>{t.timetable}</dt><dd>{group.sessions.map((s) => `${s.time} ${s.coach}`).join(" · ")}</dd></div>
             )}
-            {kind === "couple" && (
-              <>
-                <label>{t.partnerFirst}<input name="p2_first" required maxLength={80} /></label>
-                <label>{t.partnerLast}<input name="p2_last" required maxLength={80} /></label>
-                <label>{t.birthYear}<input name="p2_birth_year" required inputMode="numeric" pattern="\d{4}" placeholder={t.yearPh} maxLength={4} /></label>
-              </>
-            )}
-          </fieldset>
-        )}
-
-        {kind && (
-          <fieldset>
-            <legend>{t.contactStep}</legend>
-            <label>{t.email} <small>{t.emailHint}</small><input name="email" type="email" required maxLength={200} /></label>
-            <label>{t.phone} <small>{t.optional}</small><input name="phone" type="tel" maxLength={40} /></label>
-          </fieldset>
-        )}
-
-        {kind && (
-          <p className="fee">
-            {t.fee.charAt(0).toUpperCase() + t.fee.slice(1)}: <b>{(kind === "couple" ? 2 : 1) * seminar.feePerPerson} ₾</b>
-            {kind === "couple" && <span> ({seminar.feePerPerson} ₾ × 2)</span>}
-          </p>
-        )}
-
-        {state?.error && <div className="notice err">{state.error}</div>}
-        <button className="btn btn-red" disabled={pending || !kind}>{pending ? t.sending : t.register}</button>
-      </form>
-    </div>
+            {kind && <div><dt>{t.format}</dt><dd>{kindLabels[lang][kind]}</dd></div>}
+            <div><dt>{t.studio}</dt><dd>{studio || <span className="muted">{t.notChosen}</span>}</dd></div>
+          </dl>
+          <div className="sum-total">
+            <span>{t.total}</span>
+            <b>{total} ₾</b>
+          </div>
+          {kind === "couple" && <p className="sum-sub">{seminar.feePerPerson} ₾ × 2</p>}
+          {state?.error && <div className="notice err">{state.error}</div>}
+          <button className="btn btn-red sum-btn" disabled={pending || !kind || !studio}>
+            {pending ? t.sending : t.register}
+          </button>
+          {tr(seminar.feeNote, lang) && <p className="sum-note">{tr(seminar.feeNote, lang)}</p>}
+        </div>
+      </aside>
+    </form>
   );
 }
