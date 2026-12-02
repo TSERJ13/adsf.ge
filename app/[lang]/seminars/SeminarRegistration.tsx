@@ -4,6 +4,7 @@ import { useActionState, useState } from "react";
 import { groupSessions, type Seminar } from "@/content/seminars";
 import { getDict } from "@/lib/dict";
 import { tr, type Lang } from "@/lib/i18n";
+import Select from "@/components/Select";
 import { submitSeminar, type SeminarFormState } from "./actions";
 
 // A colour per coach so the timetable reads at a glance.
@@ -13,6 +14,7 @@ export default function SeminarRegistration({ seminar, lang }: { seminar: Semina
   const t = getDict(lang);
   const [state, action, pending] = useActionState<SeminarFormState, FormData>(submitSeminar, null);
   const [groupId, setGroupId] = useState("");
+  const [studio, setStudio] = useState("");
   const [choice, setChoice] = useState<"solo" | "couple">("solo");
   const [ttOpen, setTtOpen] = useState(false);
 
@@ -103,20 +105,36 @@ export default function SeminarRegistration({ seminar, lang }: { seminar: Semina
 
         <fieldset>
           <legend>{t.stepStudioGroup}</legend>
-          <label>{t.studio}
-            <select name="studio" required defaultValue="">
-              <option value="" disabled>{t.chooseStudio}</option>
-              {seminar.studios.map((s) => <option key={s}>{s}</option>)}
-            </select>
-          </label>
-          <label>{t.group}
-            <select name="group" required value={groupId} onChange={(e) => setGroupId(e.target.value)}>
-              <option value="" disabled>{t.chooseGroup}</option>
-              {seminar.groups.map((g) => (
-                <option key={g.id} value={g.id}>{tr(g.label, lang)} — {groupSessions(g)}</option>
-              ))}
-            </select>
-          </label>
+          <div className="field">
+            <span className="field-label">{t.studio}</span>
+            <Select
+              name="studio"
+              value={studio}
+              onChange={setStudio}
+              placeholder={t.chooseStudio}
+              options={seminar.studios.map((x) => ({ value: x, label: x }))}
+            />
+          </div>
+          <div className="field">
+            <span className="field-label">{t.group}</span>
+            <Select
+              name="group"
+              value={groupId}
+              onChange={setGroupId}
+              placeholder={t.chooseGroup}
+              options={seminar.groups.map((g) => ({
+                value: g.id,
+                label: tr(g.label, lang),
+                sub: (
+                  <span className="sel-sessions">
+                    {g.sessions.map((x) => (
+                      <span key={x.time} className={coachClass(x.coach)}><b />{x.time} · {x.coach}</span>
+                    ))}
+                  </span>
+                ),
+              }))}
+            />
+          </div>
           {group && group.sessions.length > 1 && (
             <p className="full small-note" style={{ margin: 0 }}>{t.twoSessions(groupSessions(group))}</p>
           )}
