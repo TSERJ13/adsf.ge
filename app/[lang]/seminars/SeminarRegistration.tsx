@@ -1,17 +1,16 @@
 "use client";
 
 import { useActionState, useEffect, useRef, useState } from "react";
-import { groupSessions, type Seminar } from "@/content/seminars";
+import { breakLabel, coachColors, groupSessions, seminarDates, type Seminar } from "@/content/seminars";
 import { getDict } from "@/lib/dict";
 import { tr, type Lang } from "@/lib/i18n";
 import Select from "@/components/Select";
 import { submitSeminar, type SeminarFormState } from "./actions";
 
-// A colour per coach so the timetable reads at a glance.
-const coachClass = (coach: string) => (coach.includes("&") ? "c-both" : coach === "Elena" ? "c-elena" : "c-oto");
-
 export default function SeminarRegistration({ seminar, lang }: { seminar: Seminar; lang: Lang }) {
   const t = getDict(lang);
+  const { names: coaches, cls: coachClass } = coachColors(seminar.groups);
+  const dates = seminarDates(seminar, lang);
   const [state, action, pending] = useActionState<SeminarFormState, FormData>(submitSeminar, null);
   const [groupId, setGroupId] = useState("");
   const [studio, setStudio] = useState("");
@@ -41,9 +40,8 @@ export default function SeminarRegistration({ seminar, lang }: { seminar: Semina
   type Row = { time: string; label: string; coach?: string; groupId?: string };
   const rows: Row[] = [
     ...seminar.groups.flatMap((g) => g.sessions.map((x) => ({ time: x.time, label: tr(g.label, lang), coach: x.coach, groupId: g.id }))),
-    ...seminar.breaks.map((b) => ({ time: b.time, label: tr(b.label, lang) })),
+    ...seminar.breaks.map((b) => ({ time: b, label: tr(breakLabel, lang) })),
   ].sort((a, b) => a.time.localeCompare(b.time));
-  const coaches = Array.from(new Set(seminar.groups.flatMap((g) => g.sessions.map((s) => s.coach)))).filter((c) => !c.includes("&"));
 
   const pick = (id: string) => {
     setGroupId(id);
@@ -54,7 +52,7 @@ export default function SeminarRegistration({ seminar, lang }: { seminar: Semina
     <div ref={ttRef} className={`tt-box${ttOpen ? " open" : ""}`}>
       <button type="button" className="tt-toggle" onClick={() => setTtOpen((v) => !v)} aria-expanded={ttOpen}>
         <span>
-          {t.timetable} <small>{tr(seminar.dates, lang)}</small>
+          {t.timetable} <small>{dates}</small>
         </span>
         <i aria-hidden>{ttOpen ? "–" : "+"}</i>
       </button>
@@ -63,7 +61,7 @@ export default function SeminarRegistration({ seminar, lang }: { seminar: Semina
         <div className="tt" role="dialog" aria-label={t.timetable}>
           <div className="tt-sheet-head">
             <span>
-              {t.timetable} <small>{tr(seminar.dates, lang)}</small>
+              {t.timetable} <small>{dates}</small>
             </span>
             <button type="button" onClick={() => setTtOpen(false)} aria-label="✕">✕</button>
           </div>
@@ -76,7 +74,7 @@ export default function SeminarRegistration({ seminar, lang }: { seminar: Semina
           <ol className="tt-line">
             {rows.map((r) =>
               r.groupId ? (
-                <li key={r.time} className={`${coachClass(r.coach!)}${r.groupId === groupId ? " sel" : ""}`}>
+                <li key={r.time + r.label} className={`${coachClass(r.coach!)}${r.groupId === groupId ? " sel" : ""}`}>
                   <button type="button" onClick={() => pick(r.groupId!)}>
                     <span className="tt-time">{r.time}</span>
                     <span className="tt-dot" />
@@ -88,7 +86,7 @@ export default function SeminarRegistration({ seminar, lang }: { seminar: Semina
                   </button>
                 </li>
               ) : (
-                <li key={r.time} className="brk">
+                <li key={r.time + "brk"} className="brk">
                   <span className="tt-time">{r.time}</span>
                   <span className="tt-dot" />
                   <span className="tt-label">{r.label}</span>
@@ -96,7 +94,7 @@ export default function SeminarRegistration({ seminar, lang }: { seminar: Semina
               ),
             )}
           </ol>
-          <p className="tt-note">{tr(seminar.teacherNote, lang)}</p>
+          {tr(seminar.note, lang) && <p className="tt-note">{tr(seminar.note, lang)}</p>}
         </div>
       )}
     </div>

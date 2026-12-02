@@ -28,6 +28,7 @@ export default function LangSwitcher({ lang }: { lang: Lang }) {
   }, [open]);
 
   const current = order.find((o) => o.lang === lang)!;
+  if (path.startsWith("/admin")) return null; // admin is Georgian-only
 
   return (
     <div ref={ref} className={`lang-fab${open ? " open" : ""}`}>

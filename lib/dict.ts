@@ -50,6 +50,7 @@ const ka = {
   backHome: "მთავარზე დაბრუნება",
   // seminar
   seminar: "სემინარი",
+  otherSeminars: "სხვა სემინარები",
   seminarReg: "სემინარი · რეგისტრაცია",
   feePerPerson: (n: number) => `საფასური: ${n} ₾ ერთ მონაწილეზე.`,
   timetable: "განრიგი",
@@ -153,6 +154,7 @@ const ru: Dict = {
   notFound: "Страница не найдена",
   backHome: "На главную",
   seminar: "Семинар",
+  otherSeminars: "Другие семинары",
   seminarReg: "Семинар · Регистрация",
   feePerPerson: (n) => `Стоимость: ${n} ₾ за одного участника.`,
   timetable: "Расписание",
@@ -252,6 +254,7 @@ const en: Dict = {
   notFound: "Page not found",
   backHome: "Back to home",
   seminar: "Seminar",
+  otherSeminars: "Other seminars",
   seminarReg: "Seminar · Registration",
   feePerPerson: (n) => `Fee: ${n} ₾ per participant.`,
   timetable: "Timetable",

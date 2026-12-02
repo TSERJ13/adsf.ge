@@ -80,6 +80,7 @@ export default function Select({
         </span>
         <svg width="12" height="8" viewBox="0 0 12 8" aria-hidden><path d="M1 1.5 6 6.5l5-5" fill="none" stroke="currentColor" strokeWidth="1.6" /></svg>
       </button>
+      {open && <div className="sel-backdrop" onMouseDown={() => setOpen(false)} />}
       {open && (
         <ul className="sel-list" role="listbox" id={listId}>
           {options.map((o, i) => (

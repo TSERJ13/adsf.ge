@@ -1,6 +1,7 @@
+import { formatMonthYear } from "@/lib/date";
 import { tr, type L, type Lang } from "@/lib/i18n";
 
-// სემინარები. ახალი სემინარისთვის დაამატეთ ობიექტი და შეცვალეთ `currentSeminar`.
+// Seminars are stored in Supabase (table adsf_seminars) and edited in /admin.
 export type GroupKind = "solo" | "couple" | "both" | "teacher";
 export type Session = { time: string; coach: string };
 
@@ -13,75 +14,30 @@ export type SeminarGroup = {
 };
 
 export type Seminar = {
+  id: string;
   slug: string;
   title: L;
-  dates: L;
-  days: string[]; // YYYY-MM-DD
+  startDate: string; // YYYY-MM-DD
+  endDate: string;
   registrationOpen: boolean;
   /** საფასური ერთ მონაწილეზე (წყვილი = 2 მონაწილე). */
   feePerPerson: number;
   feeNote: L;
+  note: L;
   studios: string[];
   groups: SeminarGroup[];
-  breaks: { time: string; label: L }[];
-  teacherNote: L;
+  breaks: string[];
 };
 
-const couples: L = { ka: "წყვილები (8–10 ცეკვა)", ru: "Пары (8–10 танцев)", en: "Couples (8–10 dances)" };
-
-export const seminars: Seminar[] = [
-  {
-    slug: "dec-2026",
-    title: { ka: "სემინარები 4–5–6 დეკემბერი", ru: "Семинары 4–5–6 декабря", en: "Seminars 4–5–6 December" },
-    dates: { ka: "4, 5, 6 დეკემბერი 2026", ru: "4, 5, 6 декабря 2026", en: "4, 5, 6 December 2026" },
-    days: ["2026-12-04", "2026-12-05", "2026-12-06"],
-    registrationOpen: true,
-    feePerPerson: 50,
-    feeNote: {
-      ka: "საფასური გადაიხდება სტუდიის მეშვეობით.",
-      ru: "Оплата производится через студию.",
-      en: "The fee is paid through your studio.",
-    },
-    studios: ["Arabeski", "Terra", "Nike", "Las Vegas", "S_T Dance Studio", "BT ART", "Evrazia"],
-    groups: [
-      {
-        id: "beginners",
-        label: { ka: "დამწყებები (სოლო / წყვილები), 8–11 წ.", ru: "Начинающие (соло / пары), 8–11 лет", en: "Beginners (solo / couples), ages 8–11" },
-        kind: "both",
-        sessions: [{ time: "10:00", coach: "Elena" }],
-      },
-      {
-        id: "solo-4-6",
-        label: { ka: "სოლო გოგონები (4–6 ცეკვა)", ru: "Соло девочки (4–6 танцев)", en: "Solo girls (4–6 dances)" },
-        kind: "solo",
-        sessions: [{ time: "11:30", coach: "Oto" }],
-      },
-      { id: "couples-elena", label: couples, kind: "couple", sessions: [{ time: "14:00", coach: "Elena" }] },
-      {
-        id: "solo-8-10",
-        label: { ka: "სოლო გოგონები (8–10 ცეკვა)", ru: "Соло девочки (8–10 танцев)", en: "Solo girls (8–10 dances)" },
-        kind: "solo",
-        sessions: [{ time: "15:30", coach: "Elena" }, { time: "18:30", coach: "Oto" }],
-      },
-      { id: "couples-oto", label: couples, kind: "couple", sessions: [{ time: "17:00", coach: "Oto" }] },
-      {
-        id: "teachers",
-        label: { ka: "პედაგოგები", ru: "Педагоги", en: "Teachers" },
-        kind: "teacher",
-        sessions: [{ time: "20:00", coach: "Oto & Elena" }],
-      },
-    ],
-    breaks: [{ time: "13:00", label: { ka: "დასვენება", ru: "Перерыв", en: "Break" } }],
-    teacherNote: {
-      ka: "პედაგოგებს შეუძლიათ მთელი დღის განმავლობაში დაესწრონ (განუსაზღვრელი დროით).",
-      ru: "Педагоги могут присутствовать в течение всего дня (без ограничения времени).",
-      en: "Teachers may attend throughout the whole day (no time limit).",
-    },
-  },
-];
-
-export const currentSeminar = seminars[0];
-export const getSeminar = (slug: string) => seminars.find((s) => s.slug === slug);
+/** "4–6 დეკემბერი, 2026" / "4–6 декабря 2026" / "4–6 December 2026" */
+export function seminarDates(s: Pick<Seminar, "startDate" | "endDate">, lang: Lang) {
+  const [, , d1] = s.startDate.split("-").map(Number);
+  const [, , d2] = s.endDate.split("-").map(Number);
+  const sameMonth = s.startDate.slice(0, 7) === s.endDate.slice(0, 7);
+  if (s.startDate === s.endDate) return `${d1} ${formatMonthYear(s.startDate, lang)}`;
+  if (sameMonth) return `${d1}–${d2} ${formatMonthYear(s.startDate, lang)}`;
+  return `${d1} ${formatMonthYear(s.startDate, lang)} – ${d2} ${formatMonthYear(s.endDate, lang)}`;
+}
 
 /** "15:30 + 18:30" */
 export const groupTime = (g: SeminarGroup) => g.sessions.map((x) => x.time).join(" + ");
@@ -94,9 +50,18 @@ export function groupLabel(s: Seminar, id: string, lang: Lang = "ka") {
 }
 
 export const kindLabels: Record<Lang, Record<string, string>> = {
-  ka: { solo: "სოლო", couple: "წყვილი", teacher: "პედაგოგი" },
-  ru: { solo: "Соло", couple: "Пара", teacher: "Педагог" },
-  en: { solo: "Solo", couple: "Couple", teacher: "Teacher" },
+  ka: { solo: "სოლო", couple: "წყვილი", teacher: "პედაგოგი", both: "სოლო ან წყვილი" },
+  ru: { solo: "Соло", couple: "Пара", teacher: "Педагог", both: "Соло или пара" },
+  en: { solo: "Solo", couple: "Couple", teacher: "Teacher", both: "Solo or couple" },
 };
 
 export const participants = (kind: string) => (kind === "couple" ? 2 : 1);
+
+export const breakLabel: L = { ka: "დასვენება", ru: "Перерыв", en: "Break" };
+
+/** Coach colour slots for the timetable (index into a small palette; "&" = joint lesson). */
+export function coachColors(groups: SeminarGroup[]) {
+  const names = Array.from(new Set(groups.flatMap((g) => g.sessions.map((s) => s.coach)))).filter((c) => !c.includes("&"));
+  const cls = (coach: string) => (coach.includes("&") ? "c-both" : `c-${names.indexOf(coach) % 4}`);
+  return { names, cls };
+}

@@ -1,4 +1,5 @@
-import { currentSeminar, groupLabel, kindLabels, participants } from "@/content/seminars";
+import { groupLabel, kindLabels, participants } from "@/content/seminars";
+import { toSeminar } from "@/lib/seminars";
 import { getAdmin } from "@/lib/supabase/server";
 
 const statusLabels: Record<string, string> = { new: "გადასახდელი", paid: "გადახდილი", cancelled: "გაუქმებული" };
@@ -13,8 +14,10 @@ export async function GET(request: Request) {
   const { supabase, isAdmin } = await getAdmin();
   if (!isAdmin) return new Response("Forbidden", { status: 403 });
 
-  const sem = currentSeminar;
   const url = new URL(request.url);
+  const { data: semRow } = await supabase.from("adsf_seminars").select("*").eq("slug", url.searchParams.get("seminar") ?? "").maybeSingle();
+  if (!semRow) return new Response("Seminar not found", { status: 404 });
+  const sem = toSeminar(semRow);
   let query = supabase.from("adsf_seminar_registrations").select("*").eq("seminar", sem.slug).order("studio").order("group_id").order("created_at");
   const studio = url.searchParams.get("studio");
   const group = url.searchParams.get("group");

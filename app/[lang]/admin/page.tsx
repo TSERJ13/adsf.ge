@@ -1,220 +1,66 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { redirect } from "next/navigation";
-import { currentSeminar, groupLabel, groupSessions, kindLabels, participants } from "@/content/seminars";
+import { participants, seminarDates } from "@/content/seminars";
 import { tr } from "@/lib/i18n";
-import { getAdmin } from "@/lib/supabase/server";
-import { deleteRegistration, setStatus, signOut } from "./actions";
+import { toSeminar } from "@/lib/seminars";
+import { AdminBar, NoAccess, requireAdmin } from "./AdminShell";
 
 export const metadata: Metadata = { title: "ადმინი", robots: { index: false } };
 
-type Props = { searchParams: Promise<{ studio?: string; group?: string; s?: string }> };
+export default async function AdminHome() {
+  const { supabase, user, isAdmin } = await requireAdmin();
+  if (!isAdmin) return <NoAccess email={user?.email} />;
 
-type Row = {
-  id: string;
-  created_at: string;
-  studio: string;
-  group_id: string;
-  kind: string;
-  p1_first: string;
-  p1_last: string;
-  p1_birth_year: number | null;
-  p2_first: string | null;
-  p2_last: string | null;
-  p2_birth_year: number | null;
-  email: string;
-  phone: string | null;
-  status: string;
-};
-
-const statusLabels: Record<string, string> = { new: "გადასახდელი", paid: "გადახდილი", cancelled: "გაუქმებული" };
-
-export default async function AdminPage({ searchParams }: Props) {
-  const { supabase, user, isAdmin } = await getAdmin();
-  if (!user) redirect("/admin/login");
-  if (!isAdmin) {
-    return (
-      <section className="section">
-        <div className="wrap">
-          <p className="lead">ანგარიშს ({user.email}) ადმინის უფლება არ აქვს.</p>
-          <form action={signOut} style={{ marginTop: 24 }}><button className="btn">გასვლა</button></form>
-        </div>
-      </section>
-    );
-  }
-
-  const sem = currentSeminar;
-  const price = sem.feePerPerson;
-  const { studio, group, s } = await searchParams;
-
-  const { data, error } = await supabase
-    .from("adsf_seminar_registrations")
-    .select("*")
-    .eq("seminar", sem.slug)
-    .order("created_at", { ascending: false });
-  const all = (data ?? []) as Row[];
-  const active = all.filter((r) => r.status !== "cancelled");
-
-  // Summary per studio
-  const byStudio = sem.studios.map((name) => {
-    const rows = active.filter((r) => r.studio === name);
-    const people = rows.reduce((n, r) => n + participants(r.kind), 0);
-    const paidPeople = rows.filter((r) => r.status === "paid").reduce((n, r) => n + participants(r.kind), 0);
-    return { name, regs: rows.length, people, due: people * price, paid: paidPeople * price };
-  });
-  const tot = byStudio.reduce(
-    (a, b) => ({ regs: a.regs + b.regs, people: a.people + b.people, due: a.due + b.due, paid: a.paid + b.paid }),
-    { regs: 0, people: 0, due: 0, paid: 0 },
-  );
-
-  // Participants per group × studio
-  const cell = (g: string, st: string) =>
-    active.filter((r) => r.group_id === g && r.studio === st).reduce((n, r) => n + participants(r.kind), 0);
-
-  const rows = all.filter(
-    (r) => (!studio || r.studio === studio) && (!group || r.group_id === group) && (!s || r.status === s),
-  );
-
-  const qs = (next: { studio?: string; group?: string; s?: string }) => {
-    const p = new URLSearchParams();
-    const v = { studio, group, s, ...next };
-    for (const [k, val] of Object.entries(v)) if (val) p.set(k, val);
-    const str = p.toString();
-    return str ? `?${str}` : "";
-  };
+  const [{ data: semRows }, { data: regRows }] = await Promise.all([
+    supabase.from("adsf_seminars").select("*").order("start_date", { ascending: false }),
+    supabase.from("adsf_seminar_registrations").select("seminar, kind, status"),
+  ]);
+  const seminars = (semRows ?? []).map(toSeminar);
+  const regs = regRows ?? [];
 
   return (
-    <section className="section admin">
-      <div className="wrap">
-        <div className="head">
-          <div>
-            <div className="label">ადმინისტრირება</div>
-            <h2>{tr(sem.title, "ka")}</h2>
+    <>
+      <AdminBar email={user?.email} />
+      <section className="section admin">
+        <div className="wrap">
+          <div className="head">
+            <div>
+              <div className="label">ადმინისტრირება</div>
+              <h2>სემინარები</h2>
+            </div>
+            <Link href="/admin/seminars/new" className="btn">+ ახალი სემინარი</Link>
           </div>
-          <div className="cta" style={{ marginTop: 0 }}>
-            <a className="link" href={`/admin/export${qs({})}`}>CSV ჩამოტვირთვა</a>
-            <form action={signOut}><button className="link as-button">გასვლა ({user.email})</button></form>
-          </div>
+
+          {seminars.length === 0 ? (
+            <p className="empty">სემინარები ჯერ არ არის. შექმენით პირველი.</p>
+          ) : (
+            <div className="sem-cards">
+              {seminars.map((s) => {
+                const rs = regs.filter((r) => r.seminar === s.slug && r.status !== "cancelled");
+                const people = rs.reduce((n, r) => n + participants(r.kind), 0);
+                const paid = rs.filter((r) => r.status === "paid").reduce((n, r) => n + participants(r.kind), 0);
+                return (
+                  <Link key={s.id} href={`/admin/seminars/${s.id}`} className="sem-card">
+                    <div className="sem-card-top">
+                      <span className={`badge ${s.registrationOpen ? "on" : ""}`}>
+                        {s.registrationOpen ? "რეგისტრაცია ღიაა" : "რეგისტრაცია დახურულია"}
+                      </span>
+                      <span className="sem-card-date">{seminarDates(s, "ka")}</span>
+                    </div>
+                    <h3>{tr(s.title, "ka")}</h3>
+                    <div className="sem-card-stats">
+                      <div><b>{rs.length}</b><small>რეგისტრაცია</small></div>
+                      <div><b>{people}</b><small>მონაწილე</small></div>
+                      <div><b>{people * s.feePerPerson} ₾</b><small>მოსატანი</small></div>
+                      <div><b>{paid * s.feePerPerson} ₾</b><small>გადახდილი</small></div>
+                    </div>
+                  </Link>
+                );
+              })}
+            </div>
+          )}
         </div>
-
-        {error && <div className="notice err">მონაცემები ვერ ჩაიტვირთა: {error.message}</div>}
-
-        <div className="summary">
-          <div className="cards">
-            <div><small>რეგისტრაციები</small><b>{tot.regs}</b></div>
-            <div><small>მონაწილეები</small><b>{tot.people}</b></div>
-            <div><small>მოსატანი სულ</small><b>{tot.due} ₾</b></div>
-            <div><small>გადახდილი</small><b>{tot.paid} ₾</b></div>
-          </div>
-
-          <div className="table-wrap">
-            <table className="table">
-              <thead>
-                <tr><th>სტუდია</th><th className="num">რეგისტრაცია</th><th className="num">მონაწილე</th><th className="num">მოსატანი</th><th className="num">გადახდილი</th><th className="num">დარჩენილი</th></tr>
-              </thead>
-              <tbody>
-                {byStudio.map((b) => (
-                  <tr key={b.name}>
-                    <td><Link href={`/admin${qs({ studio: b.name })}`}>{b.name}</Link></td>
-                    <td className="num">{b.regs}</td><td className="num">{b.people}</td>
-                    <td className="num">{b.due} ₾</td><td className="num">{b.paid} ₾</td><td className="num">{b.due - b.paid} ₾</td>
-                  </tr>
-                ))}
-              </tbody>
-              <tfoot>
-                <tr><td>სულ</td><td className="num">{tot.regs}</td><td className="num">{tot.people}</td><td className="num">{tot.due} ₾</td><td className="num">{tot.paid} ₾</td><td className="num">{tot.due - tot.paid} ₾</td></tr>
-              </tfoot>
-            </table>
-          </div>
-
-          <div className="table-wrap">
-            <table className="table">
-              <thead>
-                <tr>
-                  <th>ჯგუფი (მონაწილეები)</th>
-                  {sem.studios.map((st) => <th key={st} className="num">{st}</th>)}
-                  <th className="num">სულ</th>
-                </tr>
-              </thead>
-              <tbody>
-                {sem.groups.map((g) => {
-                  const counts = sem.studios.map((st) => cell(g.id, st));
-                  return (
-                    <tr key={g.id}>
-                      <td><Link href={`/admin${qs({ group: g.id })}`}>{tr(g.label, "ka")}</Link><br /><small>{groupSessions(g)}</small></td>
-                      {counts.map((c, i) => <td key={i} className="num">{c || ""}</td>)}
-                      <td className="num"><b>{counts.reduce((a, b) => a + b, 0)}</b></td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
-        </div>
-
-        <h3 style={{ fontSize: 22, marginBottom: 18 }}>რეგისტრაციები</h3>
-        <div className="filters">
-          <Link href={`/admin${qs({ studio: undefined })}`} className={!studio ? "on" : ""}>ყველა სტუდია</Link>
-          {sem.studios.map((st) => (
-            <Link key={st} href={`/admin${qs({ studio: st })}`} className={studio === st ? "on" : ""}>{st}</Link>
-          ))}
-        </div>
-        <div className="filters">
-          <Link href={`/admin${qs({ group: undefined })}`} className={!group ? "on" : ""}>ყველა ჯგუფი</Link>
-          {sem.groups.map((g) => (
-            <Link key={g.id} href={`/admin${qs({ group: g.id })}`} className={group === g.id ? "on" : ""}>{tr(g.label, "ka").replace(/ \(.*\)/, "")} {groupSessions(g)}</Link>
-          ))}
-        </div>
-        <div className="filters">
-          <Link href={`/admin${qs({ s: undefined })}`} className={!s ? "on" : ""}>ყველა სტატუსი</Link>
-          {Object.entries(statusLabels).map(([k, v]) => (
-            <Link key={k} href={`/admin${qs({ s: k })}`} className={s === k ? "on" : ""}>{v}</Link>
-          ))}
-        </div>
-        <p className="count">ნაჩვენებია: {rows.length}</p>
-
-        {rows.length === 0 ? (
-          <p className="empty">რეგისტრაციები არ არის.</p>
-        ) : (
-          <div className="table-wrap">
-            <table className="table">
-              <thead>
-                <tr><th>თარიღი</th><th>სტუდია</th><th>ჯგუფი</th><th>მონაწილე(ები)</th><th>კონტაქტი</th><th className="num">თანხა</th><th>სტატუსი</th><th></th></tr>
-              </thead>
-              <tbody>
-                {rows.map((r) => (
-                  <tr key={r.id} className={`st-${r.status}`}>
-                    <td>{r.created_at.slice(0, 16).replace("T", " ")}</td>
-                    <td>{r.studio}</td>
-                    <td>{groupLabel(sem, r.group_id)}<br /><small>{kindLabels.ka[r.kind]}</small></td>
-                    <td>
-                      {r.p1_first} {r.p1_last} {r.p1_birth_year && <small>({r.p1_birth_year})</small>}
-                      {r.p2_first && (<><br />{r.p2_first} {r.p2_last} <small>({r.p2_birth_year})</small></>)}
-                    </td>
-                    <td><a href={`mailto:${r.email}`}><small>{r.email}</small></a>{r.phone && (<><br /><a href={`tel:${r.phone}`}><small>{r.phone}</small></a></>)}</td>
-                    <td className="num">{participants(r.kind) * price} ₾</td>
-                    <td>
-                      <form action={setStatus} className="status">
-                        <input type="hidden" name="id" value={r.id} />
-                        <select name="status" defaultValue={r.status}>
-                          {Object.entries(statusLabels).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
-                        </select>
-                        <button>შენახვა</button>
-                      </form>
-                    </td>
-                    <td>
-                      <form action={deleteRegistration}>
-                        <input type="hidden" name="id" value={r.id} />
-                        <button className="del" title="წაშლა">✕</button>
-                      </form>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </div>
-    </section>
+      </section>
+    </>
   );
 }

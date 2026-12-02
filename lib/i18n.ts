@@ -6,7 +6,7 @@ export const isLang = (v: string): v is Lang => (locales as readonly string[]).i
 
 /** Localized text. */
 export type L = Record<Lang, string>;
-export const tr = (l: L, lang: Lang) => l[lang] ?? l.ka;
+export const tr = (l: L, lang: Lang) => l?.[lang] || l?.ka || "";
 
 /** Path for a locale: Georgian has no prefix (adsf.ge/seminars), others do (/ru/seminars). */
 export const href = (lang: Lang, path: string) =>

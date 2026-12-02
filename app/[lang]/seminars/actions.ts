@@ -1,11 +1,12 @@
 "use server";
 
-import { getSeminar, groupTime, kindLabels, participants } from "@/content/seminars";
+import { groupTime, kindLabels, participants, seminarDates } from "@/content/seminars";
 import { site } from "@/content/site";
 import { getDict } from "@/lib/dict";
 import { sendEmail } from "@/lib/email";
 import { seminarConfirmationEmail } from "@/lib/emails/seminarConfirmation";
 import { asLang, href, tr } from "@/lib/i18n";
+import { getSeminarBySlug } from "@/lib/seminars";
 import { createClient } from "@/lib/supabase/server";
 
 export type SeminarFormState = { ok: boolean; error?: string; summary?: string } | null;
@@ -20,7 +21,7 @@ export async function submitSeminar(_prev: SeminarFormState, form: FormData): Pr
   const lang = asLang(str(form, "lang"));
   const t = getDict(lang);
 
-  const seminar = getSeminar(str(form, "seminar"));
+  const seminar = await getSeminarBySlug(str(form, "seminar"));
   if (!seminar || !seminar.registrationOpen) return { ok: false, error: t.errClosed };
 
   const studio = str(form, "studio");
@@ -92,7 +93,7 @@ export async function submitSeminar(_prev: SeminarFormState, form: FormData): Pr
       t,
       lang,
       seminarTitle: tr(seminar.title, lang),
-      dates: tr(seminar.dates, lang),
+      dates: seminarDates(seminar, lang),
       names,
       groupTime: groupTime(group),
       groupLabel: label,
@@ -101,7 +102,7 @@ export async function submitSeminar(_prev: SeminarFormState, form: FormData): Pr
       studio,
       fee,
       feeNote: tr(seminar.feeNote, lang),
-      scheduleUrl: site.url + href(lang, "/seminars"),
+      scheduleUrl: site.url + href(lang, `/seminars/${seminar.slug}`),
       siteUrl: site.url,
       orgName: site.headerLines[lang] as [string, string],
       orgFull: tr(site.nameShort, lang),

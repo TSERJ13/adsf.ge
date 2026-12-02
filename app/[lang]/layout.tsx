@@ -21,7 +21,6 @@ const sansCyr = Noto_Sans({ subsets: ["cyrillic", "latin"], weight: ["300", "400
 const serifCyr = Noto_Serif({ subsets: ["cyrillic", "latin"], weight: ["500", "700"], variable: "--f-serif-cyr" });
 const display = Playfair_Display({ subsets: ["latin", "cyrillic"], weight: ["500", "600"], variable: "--f-display" });
 
-export const dynamicParams = false;
 export const generateStaticParams = () => locales.map((lang) => ({ lang }));
 
 type Props = { children: React.ReactNode; params: Promise<{ lang: string }> };

@@ -4,14 +4,14 @@ import CompetitionList from "@/components/CompetitionList";
 import NewsCard from "@/components/NewsCard";
 import { upcomingCompetitions } from "@/content/competitions";
 import { sortedNews } from "@/content/news";
-import { currentSeminar } from "@/content/seminars";
+import { currentSeminar } from "@/lib/seminars";
 import { site } from "@/content/site";
 import { day, formatMonthYear } from "@/lib/date";
 import { getDict } from "@/lib/dict";
 import { asLang, href, tr, type LangParams } from "@/lib/i18n";
 
 // განახლდეს საათში ერთხელ, რომ „მომდევნო შეჯიბრება“ თავისით შეიცვალოს.
-export const revalidate = 3600;
+export const revalidate = 60;
 
 export default async function Home({ params }: LangParams) {
   const lang = asLang((await params).lang);
@@ -19,7 +19,7 @@ export default async function Home({ params }: LangParams) {
   const upcoming = upcomingCompetitions();
   const next = upcoming[0];
   const latest = sortedNews().slice(0, 3);
-  const sem = currentSeminar;
+  const sem = await currentSeminar();
 
   return (
     <>
@@ -45,12 +45,13 @@ export default async function Home({ params }: LangParams) {
         </div>
       </section>
 
-      {sem.registrationOpen ? (
+      {sem?.registrationOpen ? (
         <div className="next">
           <div className="wrap">
             <div className="date">
-              {Number(day(sem.days[0]))}–{Number(day(sem.days[sem.days.length - 1]))}
-              <small>{formatMonthYear(sem.days[0], lang)}</small>
+              {Number(day(sem.startDate))}
+              {sem.endDate !== sem.startDate && <>–{Number(day(sem.endDate))}</>}
+              <small>{formatMonthYear(sem.startDate, lang)}</small>
             </div>
             <div>
               <div className="label">{t.registrationOpen}</div>
@@ -59,7 +60,7 @@ export default async function Home({ params }: LangParams) {
                 {sem.groups.length} {t.groups} · {t.fee} {sem.feePerPerson} ₾
               </p>
             </div>
-            <Link href={href(lang, "/seminars#register")} className="btn btn-red">{t.register}</Link>
+            <Link href={href(lang, `/seminars/${sem.slug}#register`)} className="btn btn-red">{t.register}</Link>
           </div>
         </div>
       ) : (
