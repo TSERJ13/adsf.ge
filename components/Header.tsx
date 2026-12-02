@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { nav, site } from "@/content/site";
 import { getDict } from "@/lib/dict";
-import { href, langNames, locales, splitPath, tr, type Lang } from "@/lib/i18n";
+import { href, splitPath, tr, type Lang } from "@/lib/i18n";
 
 export default function Header({ lang }: { lang: Lang }) {
   const pathname = usePathname();
@@ -41,13 +41,6 @@ export default function Header({ lang }: { lang: Lang }) {
               {tr(item.label, lang)}
             </Link>
           ))}
-          <span className="langs">
-            {locales.map((l) => (
-              <Link key={l} href={href(l, path)} className={l === lang ? "on" : undefined} hrefLang={l} lang={l}>
-                {langNames[l]}
-              </Link>
-            ))}
-          </span>
         </nav>
       </div>
     </header>

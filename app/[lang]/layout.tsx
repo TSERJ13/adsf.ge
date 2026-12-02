@@ -9,6 +9,7 @@ import {
 } from "next/font/google";
 import Footer from "@/components/Footer";
 import Header from "@/components/Header";
+import LangSwitcher from "@/components/LangSwitcher";
 import { site } from "@/content/site";
 import { isLang, locales, tr } from "@/lib/i18n";
 import "../globals.css";
@@ -53,6 +54,7 @@ export default async function RootLayout({ children, params }: Props) {
         <Header lang={lang} />
         <main>{children}</main>
         <Footer lang={lang} />
+        <LangSwitcher lang={lang} />
       </body>
     </html>
   );

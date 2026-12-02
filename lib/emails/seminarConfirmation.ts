@@ -81,7 +81,7 @@ export function seminarConfirmationEmail(d: Data) {
     </td></tr>
     <tr><td style="font-size:0;line-height:0">
       <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>
-        <td width="33%" style="height:4px;background:#c8202a"></td><td width="34%" style="height:4px;background:#ffffff;border-top:1px solid ${LINE}"></td><td width="33%" style="height:4px;background:#1e5bb0"></td>
+        <td style="height:1px;background:${GOLD}"></td>
       </tr></table>
     </td></tr>
     <tr><td style="padding:20px 32px 26px;font:12px/1.7 ${FONT};color:${MUTED}">
