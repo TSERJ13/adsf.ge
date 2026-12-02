@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { breakLabel, coachColors, groupSessions, seminarDates, type Seminar } from "@/content/seminars";
 import { getDict } from "@/lib/dict";
 import { tr, type Lang } from "@/lib/i18n";
@@ -17,12 +18,14 @@ export default function SeminarRegistration({ seminar, lang }: { seminar: Semina
   const [choice, setChoice] = useState<"solo" | "couple">("solo");
   const [ttOpen, setTtOpen] = useState(false);
   const ttRef = useRef<HTMLDivElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
 
   // The timetable floats over the page; close it on outside click or Esc.
   useEffect(() => {
     if (!ttOpen) return;
     const onClick = (e: MouseEvent) => {
-      if (!ttRef.current?.contains(e.target as Node)) setTtOpen(false);
+      const t = e.target as Node;
+      if (!ttRef.current?.contains(t) && !panelRef.current?.contains(t)) setTtOpen(false);
     };
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && setTtOpen(false);
     document.addEventListener("mousedown", onClick);
@@ -56,8 +59,10 @@ export default function SeminarRegistration({ seminar, lang }: { seminar: Semina
         </span>
         <i aria-hidden>{ttOpen ? "–" : "+"}</i>
       </button>
-      {ttOpen && <div className="tt-backdrop" onClick={() => setTtOpen(false)} />}
-      {ttOpen && (
+      {ttOpen &&
+        createPortal(
+        <div ref={panelRef} className="tt-layer">
+        <div className="tt-backdrop" onClick={() => setTtOpen(false)} />
         <div className="tt" role="dialog" aria-label={t.timetable}>
           <div className="tt-sheet-head">
             <span>
@@ -96,6 +101,8 @@ export default function SeminarRegistration({ seminar, lang }: { seminar: Semina
           </ol>
           {tr(seminar.note, lang) && <p className="tt-note">{tr(seminar.note, lang)}</p>}
         </div>
+      </div>,
+        document.body,
       )}
     </div>
   );

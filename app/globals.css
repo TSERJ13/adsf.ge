@@ -290,7 +290,6 @@ h2 { font-size: 36px; margin-top: 14px; }
 
 /* timetable (timeline) */
 .tt-box { position: relative; border-radius: 16px; background: var(--ink); color: #fff; }
-.tt-box.open { border-radius: 16px 16px 0 0; }
 .tt-toggle {
   all: unset; box-sizing: border-box; width: 100%; cursor: pointer; display: flex; justify-content: space-between; align-items: center;
   padding: 18px 22px; font-family: var(--font-sans); font-weight: 600; font-size: 15px;
@@ -299,10 +298,12 @@ h2 { font-size: 36px; margin-top: 14px; }
 .tt-toggle i { font-style: normal; color: var(--gold-light); font-size: 22px; line-height: 1; }
 .tt-toggle:focus-visible { outline: 2px solid var(--gold); outline-offset: -2px; }
 .tt {
-  position: absolute; z-index: 45; left: 0; right: 0; top: 100%; padding: 0 22px 20px;
-  background: var(--ink); border-radius: 0 0 16px 16px; box-shadow: 0 28px 50px -20px rgba(17,26,43,.55);
-  max-height: calc(100vh - 140px); overflow-y: auto; overscroll-behavior: contain; animation: selIn .14s ease-out;
+  position: fixed; z-index: 70; left: 50%; top: 50%; transform: translate(-50%, -50%);
+  width: min(520px, calc(100vw - 40px)); max-height: 85vh; overflow-y: auto; overscroll-behavior: contain;
+  padding: 0 24px 22px; background: var(--ink); color: #fff; border-radius: 20px;
+  box-shadow: 0 40px 80px -30px rgba(17,26,43,.7); animation: ttPop .16s ease-out;
 }
+@keyframes ttPop { from { opacity: 0; transform: translate(-50%, -48%); } }
 .tt-legend { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; font-size: 12.5px; color: #c9cfdc; padding: 4px 0 14px; border-bottom: 1px solid #26324c; }
 .tt-legend span { display: inline-flex; align-items: center; gap: 6px; }
 .tt-legend b { width: 9px; height: 9px; border-radius: 50%; background: var(--c); }
@@ -339,20 +340,18 @@ h2 { font-size: 36px; margin-top: 14px; }
   .sem-side { order: 0; position: static; }
 }
 
-.tt-backdrop, .tt-sheet-head { display: none; }
+.tt-backdrop { position: fixed; inset: 0; z-index: 69; background: rgba(17,26,43,.45); animation: fadeIn .15s; }
+.tt-sheet-head {
+  display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 2;
+  background: var(--ink); padding: 20px 0 12px; font-weight: 600; font-size: 16px; color: #fff;
+}
+.tt-sheet-head small { font-weight: 400; color: #a9b1c2; font-size: 13px; margin-left: 6px; }
+.tt-sheet-head button { all: unset; cursor: pointer; color: var(--gold-light); font-size: 18px; padding: 4px 8px; }
 @media (max-width: 960px) {
-  .tt-box.open { border-radius: 16px; }
-  .tt-backdrop { display: block; position: fixed; inset: 0; z-index: 69; background: rgba(17,26,43,.45); animation: fadeIn .15s; }
   .tt {
-    position: fixed; z-index: 70; top: auto; bottom: 0; left: 0; right: 0; max-height: 82vh;
+    top: auto; bottom: 0; left: 0; right: 0; transform: none; width: auto; max-height: 82vh;
     border-radius: 20px 20px 0 0; padding: 0 20px calc(20px + env(safe-area-inset-bottom)); animation: sheetUp .2s ease-out;
   }
-  .tt-sheet-head {
-    display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 2;
-    background: var(--ink); padding: 18px 0 12px; font-weight: 600; font-size: 16px;
-  }
-  .tt-sheet-head small { font-weight: 400; color: #a9b1c2; font-size: 13px; margin-left: 6px; }
-  .tt-sheet-head button { all: unset; cursor: pointer; color: var(--gold-light); font-size: 18px; padding: 4px 8px; }
 }
 @keyframes sheetUp { from { transform: translateY(100%); } }
 @keyframes fadeIn { from { opacity: 0; } }
