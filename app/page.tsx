@@ -53,7 +53,7 @@ export default function Home() {
                 {next.venue}, {next.city} · {next.disciplines}
               </p>
             </div>
-            <Link href={`/competitions/${next.slug}`} className="btn btn-red">
+            <Link href={`/competitions/${next.slug}${next.registrationOpen ? "#register" : ""}`} className="btn btn-red">
               {next.registrationOpen ? "რეგისტრაცია" : "დეტალები"}
             </Link>
           </div>

@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { competitions, getCompetition } from "@/content/competitions";
-import { site } from "@/content/site";
 import { formatDate } from "@/lib/date";
+import RegistrationForm from "./RegistrationForm";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -37,15 +37,15 @@ export default async function CompetitionPage({ params }: Props) {
             <div><small>დისციპლინები</small><b>{c.disciplines}</b></div>
           </div>
           <div className="prose"><p>{c.description}</p></div>
-          <div className="cta">
-            {c.registrationOpen ? (
-              <a href={`mailto:${site.email}?subject=${encodeURIComponent("რეგისტრაცია: " + c.title)}`} className="btn btn-red">
-                რეგისტრაცია
-              </a>
-            ) : (
-              <span className="lead">რეგისტრაცია ჯერ არ დაწყებულა.</span>
-            )}
-          </div>
+          {c.registrationOpen ? (
+            <div id="register" style={{ marginTop: 70 }}>
+              <div className="label">ონლაინ რეგისტრაცია</div>
+              <h2 style={{ marginBottom: 32 }}>რეგისტრაცია</h2>
+              <RegistrationForm competition={c.slug} />
+            </div>
+          ) : (
+            <p className="lead" style={{ marginTop: 40 }}>რეგისტრაცია ჯერ არ დაწყებულა.</p>
+          )}
         </div>
       </section>
     </>
