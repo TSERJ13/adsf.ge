@@ -649,3 +649,8 @@ h2 { font-size: 36px; margin-top: 14px; }
   @page { size: A4; margin: 0; }
   .sheet .wrap { padding: 14mm 12mm !important; }
 }
+
+.row-actions { white-space: nowrap; }
+.row-actions form { display: inline; }
+.row-actions .edit { display: inline-block; padding: 6px 8px; color: var(--muted); font-size: 16px; }
+.row-actions .edit:hover { color: var(--blue); }

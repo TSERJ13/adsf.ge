@@ -173,3 +173,65 @@ export async function deleteSeminar(form: FormData) {
   refreshPublic();
   redirect("/admin");
 }
+
+export type RegEditState = { error?: string } | null;
+
+/** Admin edit of one seminar registration. */
+export async function updateRegistration(_prev: RegEditState, form: FormData): Promise<RegEditState> {
+  const { supabase, isAdmin } = await getAdmin();
+  if (!isAdmin) return { error: "ადმინის უფლება არ გაქვთ." };
+
+  const str = (k: string) => String(form.get(k) ?? "").trim();
+  const id = str("id");
+  const seminarId = str("seminarId");
+  const { data: sem } = await supabase.from("adsf_seminars").select("slug, studios, groups, fee_per_person").eq("id", seminarId).maybeSingle();
+  if (!sem) return { error: "სემინარი ვერ მოიძებნა." };
+
+  const studio = str("studio");
+  if (!sem.studios.includes(studio)) return { error: "აირჩიეთ სტუდია." };
+  const group = (sem.groups as SeminarGroup[]).find((g) => g.id === str("group"));
+  if (!group) return { error: "აირჩიეთ ჯგუფი." };
+
+  let kind = str("kind");
+  if (group.kind !== "both") kind = group.kind;
+  if (!["solo", "couple", "teacher"].includes(kind)) return { error: "აირჩიეთ: სოლო თუ წყვილი." };
+
+  const year = (k: string) => {
+    const v = str(k);
+    if (!v) return null;
+    const n = Number(v);
+    return /^\d{4}$/.test(v) && n >= 1930 && n <= new Date().getFullYear() ? n : NaN;
+  };
+  const p1y = year("p1_birth_year");
+  const p2y = kind === "couple" ? year("p2_birth_year") : null;
+  if (Number.isNaN(p1y) || Number.isNaN(p2y)) return { error: "დაბადების წელი ჩაწერეთ ოთხნიშნა რიცხვით (მაგ. 2014)." };
+
+  const row = {
+    studio,
+    group_id: group.id,
+    kind,
+    p1_first: str("p1_first"),
+    p1_last: str("p1_last"),
+    p1_birth_year: p1y,
+    p2_first: kind === "couple" ? str("p2_first") || null : null,
+    p2_last: kind === "couple" ? str("p2_last") || null : null,
+    p2_birth_year: p2y,
+    email: str("email"),
+    phone: str("phone") || null,
+    status: str("status"),
+    fee: (kind === "couple" ? 2 : 1) * sem.fee_per_person,
+  };
+  if (!row.p1_first || !row.p1_last) return { error: "მიუთითეთ სახელი და გვარი." };
+  if (kind !== "teacher" && row.p1_birth_year === null) return { error: "მიუთითეთ დაბადების წელი." };
+  if (kind === "couple" && (!row.p2_first || !row.p2_last || row.p2_birth_year === null)) {
+    return { error: "მიუთითეთ პარტნიორის სახელი, გვარი და დაბადების წელი." };
+  }
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(row.email)) return { error: "ელ-ფოსტა არასწორია." };
+  if (!["new", "paid", "cancelled"].includes(row.status)) return { error: "სტატუსი არასწორია." };
+
+  const { error } = await supabase.from("adsf_seminar_registrations").update(row).eq("id", id).eq("seminar", sem.slug);
+  if (error) return { error: `ვერ შეინახა: ${error.message}` };
+  revalidatePath("/admin", "layout");
+  const back = str("back");
+  redirect(back.startsWith("/admin/") ? back : `/admin/seminars/${seminarId}`);
+}

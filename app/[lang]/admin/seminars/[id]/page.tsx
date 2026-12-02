@@ -228,7 +228,14 @@ export default async function SeminarDashboard({ params, searchParams }: Props) 
                         <button>შენახვა</button>
                       </form>
                     </td>
-                    <td>
+                    <td className="row-actions">
+                      <Link
+                        href={`/admin/seminars/${id}/registrations/${r.id}?back=${encodeURIComponent(`/admin/seminars/${id}${qs({})}`)}`}
+                        className="edit"
+                        title="რედაქტირება"
+                      >
+                        ✎
+                      </Link>
                       <form action={deleteRegistration}>
                         <input type="hidden" name="id" value={r.id} />
                         <button className="del" title="წაშლა">✕</button>
