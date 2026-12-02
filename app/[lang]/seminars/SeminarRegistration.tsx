@@ -54,10 +54,8 @@ export default function SeminarRegistration({ seminar, lang }: { seminar: Semina
   const timetable = (
     <div ref={ttRef} className={`tt-box${ttOpen ? " open" : ""}`}>
       <button type="button" className="tt-toggle" onClick={() => setTtOpen((v) => !v)} aria-expanded={ttOpen}>
-        <span>
-          {t.timetable} <small>{dates}</small>
-        </span>
-        <i aria-hidden>{ttOpen ? "–" : "+"}</i>
+        <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden><circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" strokeWidth="1.4" /><path d="M8 4.5V8l2.5 1.6" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" /></svg>
+        {t.timetable} <small>{dates}</small>
       </button>
       {ttOpen &&
         createPortal(
@@ -110,7 +108,7 @@ export default function SeminarRegistration({ seminar, lang }: { seminar: Semina
   if (state?.ok) {
     return (
       <div className="sem-grid">
-        <aside className="sem-side">{timetable}</aside>
+        <div className="sem-top">{timetable}</div>
         <div className="notice ok">
           <b>{t.registered}</b>
           {state.summary && <div style={{ marginTop: 6 }}>{state.summary}</div>}
@@ -125,7 +123,7 @@ export default function SeminarRegistration({ seminar, lang }: { seminar: Semina
 
   return (
     <div className="sem-grid">
-      <aside className="sem-side">{timetable}</aside>
+      <div className="sem-top">{timetable}</div>
       <form action={action} className="form" id="reg-form">
         <input type="hidden" name="seminar" value={seminar.slug} />
         <input type="hidden" name="lang" value={lang} />

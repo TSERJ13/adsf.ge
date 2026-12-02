@@ -20,6 +20,7 @@ export default function Select({
 }) {
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(0);
+  const [up, setUp] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   const listId = useId();
   const selected = options.find((o) => o.value === value);
@@ -34,6 +35,12 @@ export default function Select({
   }, [open]);
 
   const openList = () => {
+    // Open upward when there is not enough room below (desktop only; phones use a bottom sheet).
+    const r = ref.current?.getBoundingClientRect();
+    if (r) {
+      const below = window.innerHeight - r.bottom;
+      setUp(window.innerWidth > 960 && below < 420 && r.top > below);
+    }
     setActive(Math.max(0, options.findIndex((o) => o.value === value)));
     setOpen(true);
   };
@@ -57,7 +64,7 @@ export default function Select({
   };
 
   return (
-    <div ref={ref} className={`sel${open ? " open" : ""}`}>
+    <div ref={ref} className={`sel${open ? " open" : ""}${up ? " up" : ""}`}>
       <input type="hidden" name={name} value={value} />
       <button
         type="button"
