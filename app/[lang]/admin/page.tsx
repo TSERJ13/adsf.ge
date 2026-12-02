@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { currentSeminar, groupLabel, groupSessions, kindLabels, participants } from "@/content/seminars";
+import { tr } from "@/lib/i18n";
 import { getAdmin } from "@/lib/supabase/server";
 import { deleteRegistration, setStatus, signOut } from "./actions";
 
@@ -88,7 +89,7 @@ export default async function AdminPage({ searchParams }: Props) {
         <div className="head">
           <div>
             <div className="label">ადმინისტრირება</div>
-            <h2>{sem.title}</h2>
+            <h2>{tr(sem.title, "ka")}</h2>
           </div>
           <div className="cta" style={{ marginTop: 0 }}>
             <a className="link" href={`/admin/export${qs({})}`}>CSV ჩამოტვირთვა</a>
@@ -140,7 +141,7 @@ export default async function AdminPage({ searchParams }: Props) {
                   const counts = sem.studios.map((st) => cell(g.id, st));
                   return (
                     <tr key={g.id}>
-                      <td><Link href={`/admin${qs({ group: g.id })}`}>{g.label}</Link><br /><small>{groupSessions(g)}</small></td>
+                      <td><Link href={`/admin${qs({ group: g.id })}`}>{tr(g.label, "ka")}</Link><br /><small>{groupSessions(g)}</small></td>
                       {counts.map((c, i) => <td key={i} className="num">{c || ""}</td>)}
                       <td className="num"><b>{counts.reduce((a, b) => a + b, 0)}</b></td>
                     </tr>
@@ -161,7 +162,7 @@ export default async function AdminPage({ searchParams }: Props) {
         <div className="filters">
           <Link href={`/admin${qs({ group: undefined })}`} className={!group ? "on" : ""}>ყველა ჯგუფი</Link>
           {sem.groups.map((g) => (
-            <Link key={g.id} href={`/admin${qs({ group: g.id })}`} className={group === g.id ? "on" : ""}>{g.label.replace(/ \(.*\)/, "")} {groupSessions(g)}</Link>
+            <Link key={g.id} href={`/admin${qs({ group: g.id })}`} className={group === g.id ? "on" : ""}>{tr(g.label, "ka").replace(/ \(.*\)/, "")} {groupSessions(g)}</Link>
           ))}
         </div>
         <div className="filters">
@@ -185,7 +186,7 @@ export default async function AdminPage({ searchParams }: Props) {
                   <tr key={r.id} className={`st-${r.status}`}>
                     <td>{r.created_at.slice(0, 16).replace("T", " ")}</td>
                     <td>{r.studio}</td>
-                    <td>{groupLabel(sem, r.group_id)}<br /><small>{kindLabels[r.kind]}</small></td>
+                    <td>{groupLabel(sem, r.group_id)}<br /><small>{kindLabels.ka[r.kind]}</small></td>
                     <td>
                       {r.p1_first} {r.p1_last} {r.p1_birth_year && <small>({r.p1_birth_year})</small>}
                       {r.p2_first && (<><br />{r.p2_first} {r.p2_last} <small>({r.p2_birth_year})</small></>)}

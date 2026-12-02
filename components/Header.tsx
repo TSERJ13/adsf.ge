@@ -5,47 +5,49 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { nav, site } from "@/content/site";
+import { getDict } from "@/lib/dict";
+import { href, langNames, locales, splitPath, tr, type Lang } from "@/lib/i18n";
 
-export default function Header() {
+export default function Header({ lang }: { lang: Lang }) {
   const pathname = usePathname();
+  const { path } = splitPath(pathname);
   const [open, setOpen] = useState(false);
+  const t = getDict(lang);
 
   useEffect(() => setOpen(false), [pathname]);
 
-  const isActive = (href: string) =>
-    href === "/" ? pathname === "/" : pathname.startsWith(href);
+  const isActive = (p: string) => (p === "/" ? path === "/" : path.startsWith(p));
+  const [l1, l2] = site.headerLines[lang];
 
   return (
     <header className="header">
       <div className="wrap">
-        <Link href="/" className="brand" aria-label={site.name}>
+        <Link href={href(lang, "/")} className="brand" aria-label={tr(site.name, lang)}>
           <Image src="/logo-sm.png" alt="" width={180} height={112} priority />
           <span className="brand-name">
-            {site.headerLines[0]}
+            {l1}
             <br />
-            {site.headerLines[1]}
+            {l2}
           </span>
         </Link>
-        <button
-          className="burger"
-          aria-label="მენიუ"
-          aria-expanded={open}
-          onClick={() => setOpen((v) => !v)}
-        >
+        <button className="burger" aria-label={t.menu} aria-expanded={open} onClick={() => setOpen((v) => !v)}>
           <span />
           <span />
           <span />
         </button>
         <nav className={`nav${open ? " open" : ""}`}>
           {nav.map((item) => (
-            <Link
-              key={item.href}
-              href={item.href}
-              className={isActive(item.href) ? "active" : undefined}
-            >
-              {item.label}
+            <Link key={item.path} href={href(lang, item.path)} className={isActive(item.path) ? "active" : undefined}>
+              {tr(item.label, lang)}
             </Link>
           ))}
+          <span className="langs">
+            {locales.map((l) => (
+              <Link key={l} href={href(l, path)} className={l === lang ? "on" : undefined} hrefLang={l} lang={l}>
+                {langNames[l]}
+              </Link>
+            ))}
+          </span>
         </nav>
       </div>
     </header>

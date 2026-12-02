@@ -1,15 +1,28 @@
-// ფედერაციის საკონტაქტო და ზოგადი მონაცემები.
-// TODO: ჩაანაცვლეთ რეალური მონაცემებით.
+import type { L } from "@/lib/i18n";
+
+// ფედერაციის საკონტაქტო და ზოგადი მონაცემები. TODO: ჩაანაცვლეთ რეალური მონაცემებით.
 export const site = {
   shortName: "ADSF",
-  name: "აჭარის ავტონომიური რესპუბლიკის სპორტული ცეკვების ფედერაცია",
-  nameShort: "აჭარის ა.რ სპორტცეკვების ფედერაცია",
+  name: {
+    ka: "აჭარის ავტონომიური რესპუბლიკის სპორტული ცეკვების ფედერაცია",
+    ru: "Федерация спортивных танцев Автономной Республики Аджария",
+    en: "DanceSport Federation of the Autonomous Republic of Adjara",
+  } satisfies L,
+  nameShort: {
+    ka: "აჭარის ა.რ სპორტცეკვების ფედერაცია",
+    ru: "Федерация спортивных танцев Аджарии",
+    en: "Adjara DanceSport Federation",
+  } satisfies L,
   // ლოგოს გვერდით, ორ ხაზად
-  headerLines: ["აჭარის ა.რ", "სპორტცეკვების ფედერაცია"],
+  headerLines: {
+    ka: ["აჭარის ა.რ", "სპორტცეკვების ფედერაცია"],
+    ru: ["Федерация спортивных", "танцев Аджарии"],
+    en: ["Adjara DanceSport", "Federation"],
+  },
+  address: { ka: "ბათუმი, აჭარა", ru: "Батуми, Аджария", en: "Batumi, Adjara" } satisfies L,
   url: "https://www.adsf.ge",
   email: "info@adsf.ge",
   phone: "+995 5XX XX XX XX",
-  address: "ბათუმი, აჭარა",
   gndsfUrl: "https://gndsf.ge",
   social: {
     facebook: "https://facebook.com/",
@@ -17,12 +30,11 @@ export const site = {
   },
 };
 
-export const nav = [
-  { href: "/", label: "მთავარი" },
-  { href: "/federation", label: "ფედერაცია" },
-  { href: "/seminars", label: "სემინარი" },
-  { href: "/competitions", label: "შეჯიბრებები" },
-  { href: "/news", label: "სიახლეები" },
-  { href: "/clubs", label: "კლუბები" },
-  { href: "/contact", label: "კონტაქტი" },
+export const nav: { path: string; label: L }[] = [
+  { path: "/federation", label: { ka: "ფედერაცია", ru: "Федерация", en: "Federation" } },
+  { path: "/seminars", label: { ka: "სემინარი", ru: "Семинар", en: "Seminar" } },
+  { path: "/competitions", label: { ka: "შეჯიბრებები", ru: "Соревнования", en: "Competitions" } },
+  { path: "/news", label: { ka: "სიახლეები", ru: "Новости", en: "News" } },
+  { path: "/clubs", label: { ka: "კლუბები", ru: "Клубы", en: "Clubs" } },
+  { path: "/contact", label: { ka: "კონტაქტი", ru: "Контакты", en: "Contact" } },
 ];

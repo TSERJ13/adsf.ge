@@ -1,9 +1,14 @@
-// წევრი კლუბები. TODO: სანიმუშო მონაცემები — ჩაანაცვლეთ რეალურით.
-export type Club = { name: string; city: string; coach: string; phone?: string };
+import type { L } from "@/lib/i18n";
+
+// წევრი კლუბები / სტუდიები. TODO: დაამატეთ ქალაქი, მწვრთნელი, ტელეფონი.
+export type Club = { name: string; city?: L; phone?: string };
 
 export const clubs: Club[] = [
-  { name: "ბათუმი დანს", city: "ბათუმი", coach: "—" },
-  { name: "აჭარა სტარ", city: "ბათუმი", coach: "—" },
-  { name: "ზღვის ტალღა", city: "ბათუმი", coach: "—" },
-  { name: "ქობულეთი", city: "ქობულეთი", coach: "—" },
+  { name: "Arabeski" },
+  { name: "Terra" },
+  { name: "Nike" },
+  { name: "Las Vegas" },
+  { name: "S_T Dance Studio" },
+  { name: "BT ART" },
+  { name: "Evrazia" },
 ];

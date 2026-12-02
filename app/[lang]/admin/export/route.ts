@@ -33,7 +33,7 @@ export async function GET(request: Request) {
         String(r.created_at).slice(0, 16).replace("T", " "),
         r.studio,
         groupLabel(sem, r.group_id),
-        kindLabels[r.kind] ?? r.kind,
+        kindLabels.ka[r.kind] ?? r.kind,
         r.p1_first, r.p1_last, r.p1_birth_year,
         r.p2_first, r.p2_last, r.p2_birth_year,
         r.email, r.phone,
