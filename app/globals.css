@@ -729,3 +729,10 @@ h2 { font-size: 36px; margin-top: 14px; }
   .sched-head h3 { font-size: 22px; }
   .table-wrap, .sched-table { border-color: #ccc; }
 }
+.sched-side { display: flex; flex-direction: column; align-items: flex-end; gap: 10px; }
+.sched-dl { display: flex; gap: 8px; }
+.btn-sm { padding: 8px 14px; font-size: 13px; }
+@media print {
+  body.print-one .sched-page:not(.print-me) { display: none; }
+  body.print-one .sched-page.print-me { break-after: auto; }
+}

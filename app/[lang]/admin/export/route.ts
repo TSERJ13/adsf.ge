@@ -1,5 +1,5 @@
 import { groupLabel, kindLabels, participants } from "@/content/seminars";
-import { statusLabels, studioReport, type RegRow } from "@/lib/admin/studioReport";
+import { statusLabels, studioReport, studioTimeline, type RegRow } from "@/lib/admin/studioReport";
 import { toSeminar } from "@/lib/seminars";
 import { getAdmin } from "@/lib/supabase/server";
 
@@ -32,6 +32,27 @@ export async function GET(request: Request) {
     new Response("\uFEFF" + lines.join("\r\n"), {
       headers: { "Content-Type": "text/csv; charset=utf-8", "Content-Disposition": `attachment; filename="${name}.csv"` },
     });
+
+  // Hour-by-hour schedule: per studio (or every studio, one block each).
+  if (url.searchParams.get("format") === "schedule") {
+    const all = (data ?? []) as RegRow[];
+    const list = studio ? [studio] : sem.studios.filter((st) => all.some((r) => r.studio === st && r.status !== "cancelled"));
+    const lines: string[] = [];
+    for (const st of list) {
+      lines.push([`${sem.title.ka} — ${st}`].map(cell).join(","));
+      lines.push(["დრო", "ჯგუფი", "მწვრთნელი", "სახელი, გვარი", "დაბ. წელი", "პარტნიორი", "შენიშვნა"].map(cell).join(","));
+      for (const x of studioTimeline(sem, st, all)) {
+        if (x.type === "break") {
+          lines.push([x.time, "დასვენება"].map(cell).join(","));
+          continue;
+        }
+        const note = x.other.length ? `ასევე ${x.other.join(", ")}` : "";
+        for (const p of x.people) lines.push([x.time, x.label, x.coach, p.name, p.birthYear, p.partner, note].map(cell).join(","));
+      }
+      lines.push("");
+    }
+    return csv(lines, studio ? `${safe(sem.slug)}-${safe(studio)}-ganrigi` : `${safe(sem.slug)}-ganrigi`);
+  }
 
   // Per-studio report: one row per person, grouped by group, with totals.
   if (url.searchParams.get("format") === "studio" && studio) {

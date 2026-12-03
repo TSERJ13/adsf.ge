@@ -7,6 +7,7 @@ import { tr } from "@/lib/i18n";
 import { toSeminar } from "@/lib/seminars";
 import { AdminBar, NoAccess, requireAdmin } from "../../../AdminShell";
 import PrintButton from "../studio/PrintButton";
+import PrintOne from "./PrintOne";
 
 export const metadata: Metadata = { title: "საათობრივი განრიგი", robots: { index: false } };
 
@@ -48,6 +49,9 @@ export default async function StudioSchedule({ params, searchParams }: Props) {
             </div>
             <div className="admin-actions">
               <PrintButton />
+              <a className="btn btn-light" href={`/admin/export?seminar=${encodeURIComponent(sem.slug)}&format=schedule${name ? `&studio=${encodeURIComponent(name)}` : ""}`}>
+                Excel
+              </a>
             </div>
           </div>
           <div className="filters no-print">
@@ -69,15 +73,26 @@ export default async function StudioSchedule({ params, searchParams }: Props) {
             const people = active.filter((r) => r.studio === st).reduce((n, r) => n + (r.kind === "couple" ? 2 : 1), 0);
             const lessons = slots.filter((x) => x.type === "lesson" && (showEmpty || x.people.length > 0));
             return (
-              <article key={st} className="sched-page">
+              <article key={st} id={`sched-${sem.studios.indexOf(st)}`} className="sched-page">
                 <header className="sched-head">
                   <div>
                     <div className="label">{tr(sem.title, "ka")} · {seminarDates(sem, "ka")}</div>
                     <h3>{st}</h3>
                   </div>
-                  <div className="sched-sum">
-                    <b>{people}</b> მონაწილე
-                    {lessons[0]?.type === "lesson" && <> · პირველი გაკვეთილი <b>{lessons[0].time}</b></>}
+                  <div className="sched-side">
+                    <div className="sched-sum">
+                      <b>{people}</b> მონაწილე
+                      {lessons[0]?.type === "lesson" && <> · პირველი გაკვეთილი <b>{lessons[0].time}</b></>}
+                    </div>
+                    <div className="sched-dl no-print">
+                      <PrintOne target={`sched-${sem.studios.indexOf(st)}`} title={`${st} — განრიგი — ${tr(sem.title, "ka")}`} />
+                      <a
+                        className="btn btn-light btn-sm"
+                        href={`/admin/export?seminar=${encodeURIComponent(sem.slug)}&studio=${encodeURIComponent(st)}&format=schedule`}
+                      >
+                        Excel
+                      </a>
+                    </div>
                   </div>
                 </header>
                 <table className="table sched-table">
