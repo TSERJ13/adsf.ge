@@ -1,30 +1,66 @@
+"use client";
+
 import Link from "next/link";
-import { coachColors, kindLabels, seminarDates, type Seminar } from "@/content/seminars";
+import { useMemo, useState } from "react";
+import { breakLabel, coachColors, kindLabels, seminarDates, type Seminar } from "@/content/seminars";
 import { getDict } from "@/lib/dict";
 import { href, tr, type Lang } from "@/lib/i18n";
 import type { PublicParticipant } from "@/lib/seminars";
 
+type Slot =
+  | { type: "lesson"; time: string; coach: string; group: Seminar["groups"][number]; other: string[] }
+  | { type: "break"; time: string };
+
+/** Participants laid out like the timetable: each lesson, then who attends it. */
 export default function ParticipantsView({
   seminar: s,
   rows,
   lang,
-  studio,
-  basePath,
+  studio: initialStudio,
 }: {
   seminar: Seminar;
   rows: PublicParticipant[];
   lang: Lang;
   studio?: string;
-  basePath: string;
+  basePath?: string;
 }) {
   const t = getDict(lang);
   const { cls } = coachColors(s.groups);
-  const shown = studio ? rows.filter((r) => r.studio === studio) : rows;
+  const [studio, setStudio] = useState(initialStudio ?? "");
+  const [q, setQ] = useState("");
+
   const count = (list: PublicParticipant[]) => list.reduce((n, r) => n + (r.p2 ? 2 : 1), 0);
-  const first = (g: Seminar["groups"][number]) => g.sessions[0]?.time ?? "";
-  const groups = [...s.groups].sort((a, b) => first(a).localeCompare(first(b)));
   const studios = s.studios.filter((st) => rows.some((r) => r.studio === st));
-  const link = (st?: string) => href(lang, basePath) + (st ? `?studio=${encodeURIComponent(st)}` : "");
+  const needle = q.trim().toLowerCase();
+  const shown = rows.filter(
+    (r) =>
+      (!studio || r.studio === studio) &&
+      (!needle || `${r.p1} ${r.p2 ?? ""}`.toLowerCase().includes(needle)),
+  );
+
+  const slots = useMemo<Slot[]>(() => {
+    const list: Slot[] = [];
+    for (const g of s.groups) {
+      for (const x of g.sessions) {
+        list.push({ type: "lesson", time: x.time, coach: x.coach, group: g, other: g.sessions.filter((y) => y.time !== x.time).map((y) => y.time) });
+      }
+    }
+    for (const b of s.breaks) list.push({ type: "break", time: b });
+    return list.sort((a, b) => a.time.localeCompare(b.time));
+  }, [s]);
+
+  const mark = (name: string) => {
+    if (!needle) return name;
+    const i = name.toLowerCase().indexOf(needle);
+    if (i < 0) return name;
+    return (
+      <>
+        {name.slice(0, i)}
+        <mark>{name.slice(i, i + needle.length)}</mark>
+        {name.slice(i + needle.length)}
+      </>
+    );
+  };
 
   return (
     <>
@@ -51,47 +87,70 @@ export default function ParticipantsView({
             <p className="empty">{t.noParticipants}</p>
           ) : (
             <>
-              <div className="filters pfilters">
-                <Link href={link()} className={!studio ? "on" : ""}>{t.allStudios} <span>{count(rows)}</span></Link>
-                {studios.map((st) => (
-                  <Link key={st} href={link(st)} className={studio === st ? "on" : ""}>
-                    {st} <span>{count(rows.filter((r) => r.studio === st))}</span>
-                  </Link>
-                ))}
+              <div className="ptools">
+                <input
+                  className="psearch"
+                  type="search"
+                  value={q}
+                  onChange={(e) => setQ(e.target.value)}
+                  placeholder={t.searchName}
+                  aria-label={t.searchName}
+                />
+                <div className="filters pfilters">
+                  <button type="button" onClick={() => setStudio("")} className={!studio ? "on" : ""}>
+                    {t.allStudios} <span>{count(rows)}</span>
+                  </button>
+                  {studios.map((st) => (
+                    <button type="button" key={st} onClick={() => setStudio(st)} className={studio === st ? "on" : ""}>
+                      {st} <span>{count(rows.filter((r) => r.studio === st))}</span>
+                    </button>
+                  ))}
+                </div>
               </div>
 
-              <div className="plist">
-                {groups.map((g) => {
-                  const list = shown.filter((r) => r.group_id === g.id);
-                  if (list.length === 0) return null;
+              <div className="ptimeline">
+                {slots.map((sl) => {
+                  if (sl.type === "break") {
+                    return (
+                      <div key={"b" + sl.time} className="pbreak">
+                        <span>{sl.time}</span>
+                        {tr(breakLabel, lang)}
+                      </div>
+                    );
+                  }
+                  const list = shown.filter((r) => r.group_id === sl.group.id);
+                  if ((needle || studio) && list.length === 0) return null;
                   return (
-                    <div key={g.id} className="pgroup">
-                      <div className="pgroup-head">
-                        <div className="gcard-times">
-                          {g.sessions.map((x) => (
-                            <span key={x.time} className={cls(x.coach)}><b>{x.time}</b><i>{x.coach}</i></span>
-                          ))}
-                        </div>
-                        <div className="pgroup-title">
-                          <b>{tr(g.label, lang)}</b>
+                    <div key={sl.time + sl.group.id} className="pslot">
+                      <div className={`pslot-time ${cls(sl.coach)}`}>
+                        <b>{sl.time}</b>
+                        <i>{sl.coach}</i>
+                      </div>
+                      <div className="pslot-body">
+                        <div className="pslot-head">
+                          <b>{tr(sl.group.label, lang)}</b>
                           <em>{t.participantsCount(count(list))}</em>
                         </div>
+                        {sl.other.length > 0 && <p className="pslot-note">{t.alsoAt(sl.other.join(", "))}</p>}
+                        {list.length > 0 && (
+                          <ol>
+                            {list.map((r, i) => (
+                              <li key={i}>
+                                <span className="pname">
+                                  {mark(r.p1)}
+                                  {r.p2 && <> <i>&amp;</i> {mark(r.p2)}</>}
+                                </span>
+                                <span className="pstudio">{r.studio}</span>
+                                {sl.group.kind === "both" && <span className="pkind">{kindLabels[lang][r.kind]}</span>}
+                              </li>
+                            ))}
+                          </ol>
+                        )}
                       </div>
-                      <ol>
-                        {list.map((r, i) => (
-                          <li key={i}>
-                            <span className="pname">
-                              {r.p1}
-                              {r.p2 && <> <i>&amp;</i> {r.p2}</>}
-                            </span>
-                            <span className="pstudio">{r.studio}</span>
-                            {g.kind === "both" && <span className="pkind">{kindLabels[lang][r.kind]}</span>}
-                          </li>
-                        ))}
-                      </ol>
                     </div>
                   );
                 })}
+                {(needle || studio) && shown.length === 0 && <p className="empty">{t.notFoundName}</p>}
               </div>
             </>
           )}
