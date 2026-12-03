@@ -235,3 +235,16 @@ export async function updateRegistration(_prev: RegEditState, form: FormData): P
   const back = str("back");
   redirect(back.startsWith("/admin/") ? back : `/admin/seminars/${seminarId}`);
 }
+
+/** Tick/untick a registration as paid (payments checklist). Cancelled ones are left alone. */
+export async function setPaid(id: string, paid: boolean): Promise<{ ok: boolean }> {
+  const { supabase, isAdmin } = await getAdmin();
+  if (!isAdmin) return { ok: false };
+  const { error } = await supabase
+    .from("adsf_seminar_registrations")
+    .update({ status: paid ? "paid" : "new" })
+    .eq("id", id)
+    .neq("status", "cancelled");
+  revalidatePath("/admin", "layout");
+  return { ok: !error };
+}

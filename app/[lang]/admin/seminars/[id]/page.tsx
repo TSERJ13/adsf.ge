@@ -99,6 +99,7 @@ export default async function SeminarDashboard({ params, searchParams }: Props) 
                 {sem.registrationOpen ? "რეგისტრაციის დახურვა" : "რეგისტრაციის გახსნა"}
               </button>
             </form>
+            <Link href={`/admin/seminars/${sem.id}/payments`} className="btn btn-red">გადახდები</Link>
             <Link href={`/admin/seminars/${sem.id}/summary`} className="btn btn-light">შემაჯამებელი ანგარიში</Link>
             <Link href={`/admin/seminars/${sem.id}/schedule`} className="btn btn-light">საათობრივი განრიგი</Link>
             <Link href={`/admin/seminars/${sem.id}/edit`} className="btn btn-light">რედაქტირება</Link>
