@@ -25,6 +25,8 @@ export const generateStaticParams = () => locales.map((lang) => ({ lang }));
 
 type Props = { children: React.ReactNode; params: Promise<{ lang: string }> };
 
+export const viewport = { themeColor: "#F8F5EF" };
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { lang } = await params;
   if (!isLang(lang)) return {};
@@ -32,7 +34,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     metadataBase: new URL(site.url),
     title: { default: `${site.shortName} — ${tr(site.nameShort, lang)}`, template: `%s · ${site.shortName}` },
     description: tr(site.name, lang),
-    icons: { icon: "/icon.png" },
+    icons: { icon: "/icon.png", apple: "/apple-touch-icon.png" },
+    manifest: "/manifest.webmanifest",
+    // Name and look when saved to the phone's home screen.
+    appleWebApp: { capable: true, title: "აჭარის ა.რ სპორტული ცეკვების ფედერაცია", statusBarStyle: "default" },
     alternates: { languages: { ka: "/", ru: "/ru", en: "/en" } },
     openGraph: {
       siteName: site.shortName,
