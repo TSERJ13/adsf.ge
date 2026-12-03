@@ -686,3 +686,24 @@ h2 { font-size: 36px; margin-top: 14px; }
   .pslot-time { flex-direction: row; align-items: baseline; gap: 8px; }
   .pslot-time b { font-size: 20px; }
 }
+
+/* collapsible lessons */
+.pslot { display: block; padding: 0; overflow: hidden; }
+.pslot-top {
+  all: unset; box-sizing: border-box; width: 100%; cursor: pointer; display: grid;
+  grid-template-columns: 96px 1fr auto 18px; gap: 16px; align-items: center; padding: 16px 20px;
+}
+.pslot-top:hover { background: #fdfaf4; }
+.pslot-top:focus-visible { outline: 2px solid var(--gold); outline-offset: -2px; }
+.pslot-head { display: flex; flex-direction: column; gap: 2px; }
+.pslot-count { font-style: normal; font-family: var(--font-display); font-weight: 600; font-size: 15px; min-width: 32px; text-align: center; padding: 3px 9px; border-radius: 999px; background: var(--ivory); color: var(--ink); }
+.pslot-chev { color: var(--muted); transition: transform .15s; }
+.pslot.open .pslot-chev { transform: rotate(180deg); }
+.pslot.open .pslot-top { border-bottom: 1px solid #f2ece1; }
+.pslot ol { margin: 0; border-top: 0; padding: 4px 20px 10px 132px; }
+.ptoggle-all { background: var(--ivory) !important; font-weight: 600; }
+@media (max-width: 700px) {
+  .pslot-top { grid-template-columns: 1fr auto 16px; gap: 6px 10px; padding: 14px 16px; }
+  .pslot-top .pslot-time { grid-column: 1 / -1; }
+  .pslot ol { padding: 4px 16px 10px; }
+}

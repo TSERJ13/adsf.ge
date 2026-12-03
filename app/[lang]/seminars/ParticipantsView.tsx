@@ -28,6 +28,14 @@ export default function ParticipantsView({
   const { cls } = coachColors(s.groups);
   const [studio, setStudio] = useState(initialStudio ?? "");
   const [q, setQ] = useState("");
+  const [open, setOpen] = useState<Set<string>>(new Set());
+  const toggle = (k: string) =>
+    setOpen((o) => {
+      const n = new Set(o);
+      if (n.has(k)) n.delete(k);
+      else n.add(k);
+      return n;
+    });
 
   const count = (list: PublicParticipant[]) => list.reduce((n, r) => n + (r.p2 ? 2 : 1), 0);
   const studios = s.studios.filter((st) => rows.some((r) => r.studio === st));
@@ -97,6 +105,16 @@ export default function ParticipantsView({
                   aria-label={t.searchName}
                 />
                 <div className="filters pfilters">
+                  <button
+                    type="button"
+                    className="ptoggle-all"
+                    onClick={() => {
+                      const keys = slots.filter((x) => x.type === "lesson").map((x) => x.time + (x.type === "lesson" ? x.group.id : ""));
+                      setOpen(open.size >= keys.length ? new Set() : new Set(keys));
+                    }}
+                  >
+                    {open.size > 0 ? t.closeAll : t.openAll}
+                  </button>
                   <button type="button" onClick={() => setStudio("")} className={!studio ? "on" : ""}>
                     {t.allStudios} <span>{count(rows)}</span>
                   </button>
@@ -120,33 +138,37 @@ export default function ParticipantsView({
                   }
                   const list = shown.filter((r) => r.group_id === sl.group.id);
                   if ((needle || studio) && list.length === 0) return null;
+                  const key = sl.time + sl.group.id;
+                  // While searching, matching lessons open by themselves.
+                  const isOpen = open.has(key) || !!needle;
                   return (
-                    <div key={sl.time + sl.group.id} className="pslot">
-                      <div className={`pslot-time ${cls(sl.coach)}`}>
-                        <b>{sl.time}</b>
-                        <i>{sl.coach}</i>
-                      </div>
-                      <div className="pslot-body">
-                        <div className="pslot-head">
+                    <div key={key} className={`pslot${isOpen ? " open" : ""}`}>
+                      <button type="button" className="pslot-top" aria-expanded={isOpen} onClick={() => toggle(key)}>
+                        <span className={`pslot-time ${cls(sl.coach)}`}>
+                          <b>{sl.time}</b>
+                          <i>{sl.coach}</i>
+                        </span>
+                        <span className="pslot-head">
                           <b>{tr(sl.group.label, lang)}</b>
-                          <em>{t.participantsCount(count(list))}</em>
-                        </div>
-                        {sl.other.length > 0 && <p className="pslot-note">{t.alsoAt(sl.other.join(", "))}</p>}
-                        {list.length > 0 && (
-                          <ol>
-                            {list.map((r, i) => (
-                              <li key={i}>
-                                <span className="pname">
-                                  {mark(r.p1)}
-                                  {r.p2 && <> <i>&amp;</i> {mark(r.p2)}</>}
-                                </span>
-                                <span className="pstudio">{r.studio}</span>
-                                {sl.group.kind === "both" && <span className="pkind">{kindLabels[lang][r.kind]}</span>}
-                              </li>
-                            ))}
-                          </ol>
-                        )}
-                      </div>
+                          {sl.other.length > 0 && <span className="pslot-note">{t.alsoAt(sl.other.join(", "))}</span>}
+                        </span>
+                        <em className="pslot-count">{count(list)}</em>
+                        <svg className="pslot-chev" width="14" height="9" viewBox="0 0 12 8" aria-hidden><path d="M1 1.5 6 6.5l5-5" fill="none" stroke="currentColor" strokeWidth="1.6" /></svg>
+                      </button>
+                      {isOpen && list.length > 0 && (
+                        <ol>
+                          {list.map((r, i) => (
+                            <li key={i}>
+                              <span className="pname">
+                                {mark(r.p1)}
+                                {r.p2 && <> <i>&amp;</i> {mark(r.p2)}</>}
+                              </span>
+                              <span className="pstudio">{r.studio}</span>
+                              {sl.group.kind === "both" && <span className="pkind">{kindLabels[lang][r.kind]}</span>}
+                            </li>
+                          ))}
+                        </ol>
+                      )}
                     </div>
                   );
                 })}
