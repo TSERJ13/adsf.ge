@@ -34,7 +34,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     metadataBase: new URL(site.url),
     title: { default: `${site.shortName} — ${tr(site.nameShort, lang)}`, template: `%s · ${site.shortName}` },
     description: tr(site.name, lang),
-    icons: { icon: "/icon.png", apple: "/apple-touch-icon.png" },
+    icons: { icon: "/icon.png", apple: "/apple-touch-icon-v2.png" },
     manifest: "/manifest.webmanifest",
     // Name and look when saved to the phone's home screen.
     appleWebApp: { capable: true, title: "აჭარის ა.რ სპორტული ცეკვების ფედერაცია", statusBarStyle: "default" },
