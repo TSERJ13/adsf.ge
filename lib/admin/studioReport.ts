@@ -50,3 +50,42 @@ export function studioReport(sem: Seminar, studio: string, rows: RegRow[]) {
   const paid = mine.filter((r) => r.status === "paid").reduce((n, r) => n + participants(r.kind), 0) * price;
   return { groups, people, regs: mine.length, due: people * price, paid, left: people * price - paid };
 }
+
+export type TimelineSlot =
+  | { type: "break"; time: string }
+  | {
+      type: "lesson";
+      time: string;
+      coach: string;
+      label: string;
+      other: string[];
+      people: { name: string; birthYear: number | null; partner: string; kind: string }[];
+    };
+
+/** A studio's day hour by hour: every lesson in time order with that studio's attendees (cancelled left out). */
+export function studioTimeline(sem: Seminar, studio: string, rows: RegRow[]): TimelineSlot[] {
+  const mine = rows.filter((r) => r.studio === studio && r.status !== "cancelled");
+  const slots: TimelineSlot[] = [];
+  for (const g of sem.groups) {
+    const regs = mine.filter((r) => r.group_id === g.id);
+    for (const x of g.sessions) {
+      slots.push({
+        type: "lesson",
+        time: x.time,
+        coach: x.coach,
+        label: tr(g.label, "ka"),
+        other: g.sessions.filter((y) => y.time !== x.time).map((y) => y.time),
+        people: regs.flatMap((r) => {
+          const p1 = `${r.p1_first} ${r.p1_last}`;
+          const p2 = r.p2_first ? `${r.p2_first} ${r.p2_last}` : "";
+          return [
+            { name: p1, birthYear: r.p1_birth_year, partner: p2, kind: r.kind },
+            ...(p2 ? [{ name: p2, birthYear: r.p2_birth_year, partner: p1, kind: r.kind }] : []),
+          ];
+        }),
+      });
+    }
+  }
+  for (const b of sem.breaks) slots.push({ type: "break", time: b });
+  return slots.sort((a, b) => a.time.localeCompare(b.time));
+}

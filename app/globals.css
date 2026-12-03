@@ -707,3 +707,25 @@ h2 { font-size: 36px; margin-top: 14px; }
   .pslot-top .pslot-time { grid-column: 1 / -1; }
   .pslot ol { padding: 4px 16px 10px; }
 }
+
+/* hour-by-hour studio schedule */
+.sched-page { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 24px 26px; margin-bottom: 28px; }
+.sched-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; margin-bottom: 16px; flex-wrap: wrap; }
+.sched-head h3 { font-size: 26px; margin-top: 6px; text-transform: none !important; }
+.sched-sum { font-size: 14px; color: #3a4254; }
+.sched-sum b { font-family: var(--font-display); font-size: 17px; }
+.sched-table { font-size: 14px; }
+.sched-table td { vertical-align: top; }
+.sched-time { font-family: var(--font-display); font-weight: 600; font-size: 18px; }
+.sched-break td { background: var(--ivory); color: var(--muted); font-size: 13px; padding: 7px 12px; }
+.sched-people { margin: 0; padding-left: 20px; }
+.sched-people li { padding: 2px 0; }
+@media print {
+  .sched-page { border: 0; border-radius: 0; padding: 0; margin: 0; break-after: page; }
+  .sched-page:last-child { break-after: auto; }
+  .sched-table { font-size: 12px; }
+  .sched-table th, .sched-table td { padding: 5px 8px; border-bottom: 1px solid #ddd; }
+  .sched-time { font-size: 15px; }
+  .sched-head h3 { font-size: 22px; }
+  .table-wrap, .sched-table { border-color: #ccc; }
+}

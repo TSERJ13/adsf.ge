@@ -99,6 +99,7 @@ export default async function SeminarDashboard({ params, searchParams }: Props) 
                 {sem.registrationOpen ? "რეგისტრაციის დახურვა" : "რეგისტრაციის გახსნა"}
               </button>
             </form>
+            <Link href={`/admin/seminars/${sem.id}/schedule`} className="btn btn-light">საათობრივი განრიგი</Link>
             <Link href={`/admin/seminars/${sem.id}/edit`} className="btn btn-light">რედაქტირება</Link>
             <a className="link" href={`/admin/export?seminar=${encodeURIComponent(sem.slug)}${qs({}).replace("?", "&")}`}>CSV</a>
             <a className="link" href={`/seminars/${sem.slug}`} target="_blank">საიტზე ნახვა ↗</a>
@@ -139,6 +140,7 @@ export default async function SeminarDashboard({ params, searchParams }: Props) 
                   <tr key={b.name}>
                     <td><Link href={`/admin/seminars/${id}${qs({ studio: b.name })}`}>{b.name}</Link></td>
                     <td className="dl">
+                      <Link href={`/admin/seminars/${id}/schedule?name=${encodeURIComponent(b.name)}`}>განრიგი</Link>
                       <Link href={`/admin/seminars/${id}/studio?name=${encodeURIComponent(b.name)}`}>სია / PDF</Link>
                       <a href={`/admin/export?seminar=${encodeURIComponent(sem.slug)}&studio=${encodeURIComponent(b.name)}&format=studio`}>Excel</a>
                     </td>
